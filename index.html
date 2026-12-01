@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width,initial-scale=1">
+
+<title>QUAD TIMER v4.2</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:
+-apple-system,
+BlinkMacSystemFont,
+sans-serif;
+}
+
+body{
+
+background:#111;
+
+color:white;
+
+padding:12px;
+
+max-width:900px;
+
+margin:auto;
+
+}
+
+h1{
+
+text-align:center;
+
+margin-bottom:15px;
+
+font-size:28px;
+
+}
+
+.topbar{
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+gap:15px;
+
+margin-bottom:15px;
+
+}
+
+.topbar button{
+
+width:42px;
+
+height:42px;
+
+border:none;
+
+border-radius:50%;
+
+background:#333;
+
+color:white;
+
+font-size:22px;
+
+}
+
+#timerCount{
+
+font-size:24px;
+
+font-weight:bold;
+
+min-width:40px;
+
+text-align:center;
+
+}
+
+#grid{
+
+display:grid;
+
+gap:12px;
+
+}
+
+.grid-normal{
+
+grid-template-columns:
+1fr 1fr;
+
+}
+
+.grid-single{
+
+grid-template-columns:
+1fr;
+
+}
+
+.card{
+
+background:#1d1d1d;
+
+border-radius:18px;
+
+padding:10px;
+
+display:flex;
+
+flex-direction:column;
+
+align-items:center;
+
+user-select:none;
+
+}
+
+.single-card {
+
+padding:20px;
+
+}
+
+.name{
+
+font-size:15px;
+
+font-weight:bold;
+
+margin-top:8px;
+
+text-align:center;
+
+}
+
+.state{
+
+font-size:12px;
+
+opacity:.7;
+
+margin-top:4px;
+
+}
+
+.svgWrap{
+
+width:140px;
+
+height:140px;
+
+position:relative;
+
+cursor:pointer;
+
+touch-action:manipulation;
+
+}
+
+.single-svg{
+
+width:220px;
+
+height:220px;
+
+}
+
+svg{
+
+width:100%;
+
+height:100%;
+
+transform:rotate(-90deg);
+
+}
+
+.bg-ring{
+
+fill:none;
+
+stroke:#303030;
+
+stroke-width:10;
+
+}
+
+.progress-ring{
+
+fill:none;
+
+stroke-width:10;
+
+stroke-linecap:round;
+
+transition:
+stroke-dashoffset .4s linear,
+stroke .4s linear;
+
+}
+
+.center{
+
+position:absolute;
+
+inset:0;
+
+display:flex;
+
+flex-direction:column;
+
+justify-content:center;
+
+align-items:center;
+
+}
+
+.time{
+
+font-size:22px;
+
+font-weight:bold;
+
+}
+
+.single-time{
+
+font-size:42px;
+
+}
+
+.finished{
+
+font-size:44px;
+
+font-weight:bold;
+
+color:#00ff88;
+
+}
+
+.actions{
+
+margin-top:20px;
+
+display:flex;
+
+gap:10px;
+
+}
+
+.actions button{
+
+flex:1;
+
+border:none;
+
+padding:14px;
+
+border-radius:12px;
+
+font-size:16px;
+
+font-weight:bold;
+
+}
+
+.start-all{
+
+background:#1f80ff;
+
+color:white;
+
+}
+
+.stop-all{
+
+background:#444;
+
+color:white;
+
+}
+
+dialog{
+
+border:none;
+
+border-radius:20px;
+
+padding:20px;
+
+width:min(92vw,350px);
+
+}
+
+dialog h3{
+
+margin-bottom:10px;
+
+}
+
+dialog input{
+
+width:100%;
+
+padding:10px;
+
+margin-bottom:10px;
+
+}
+
+.dialog-buttons{
+
+display:flex;
+
+gap:10px;
+
+margin-top:10px;
+
+}
+
+.dialog-buttons button{
+
+flex::.7;
+
+text-align:center;
+
+}
+
+@media(max-width:420px){
+
+.svgWrap{
+
+width:120px;
+
+height:120px;
+
+}
+
+.time{
+
+font-size:18px;
+
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>QUAD TIMER</h1>
+
+<div class="topbar">
+
+<button id="minusBtn">
+−
+</button>
+
+<div id="timerCount">
+4
+</div>
+
+<button id="plusBtn">
+＋
+</button>
+
+</div>
+
+<div
+id="grid"
+class="grid-normal">
+</div>
+
+<div class="actions">
+
+<button
+class="start-all"
+id="startAllBtn">
+
+ALL START
+
+</button>
+
+<button
+class="stop-all"
+id="stopAllBtn">
+
+ALL STOP
+
+</button>
+
+</div>
+
+<div class="notice">
+
+短押し：開始/停止<br>
+長押し：編集
+
+</div>
+
+<dialog id="editDialog">
+
+<h3>タイマー編集</h3>
+
+<input
+id="editName"
+placeholder="名前">
+
+<input
+id="editMinutes"
+type="number"
+min="1"
+placeholder="時間(分)">
+
+<input
+id="editColor"
+type="color">
+
+<div class="dialog-buttons">
+
+<button id="saveEditBtn">
+保存
+</button>
+
+<button id="closeEditBtn">
+閉じる
+</button>
+
+</div>
+
+</dialog>
+
+<script>
+
+const STORAGE_KEY =
+"quad_timer_v42";
+
+let slots = [];
+
+let timerCount = 4;
+
+let currentEditIndex = -1;
+
+const intervals = {};
+
+const colors = [
+
+"#4DA3FF",
+"#FF9800",
+"#BA68C8",
+"#FFFFFF",
+"#00C853",
+"#FF4081",
+"#00BCD4",
+"#FFD600"
+
+];
+
+function defaultSlot(index){
+
+return {
+
+name:
+"タイマー" +
+(index+1),
+
+minutes:5,
+
+remaining:
+5*60,
+
+running:false,
+
+finished:false,
+
+color:
+colors[
+index %
+colors.length
+]
+
+};
+
+}
+
+
+function saveData(){
+
+localStorage.setItem(
+
+STORAGE_KEY,
+
+JSON.stringify({
+
+timerCount,
+
+slots
+
+})
+
+);
+
+}
+
+function loadData(){
+
+const saved =
+
+localStorage.getItem(
+
+STORAGE_KEY
+
+);
+
+if(saved){
+
+try{
+
+const data =
+
+JSON.parse(saved);
+
+timerCount =
+Math.min(
+8,
+Math.max(
+1,
+data.timerCount || 4
+)
+);
+
+slots =
+data.slots || [];
+
+}catch(e){
+
+slots=[];
+
+}
+
+}
+
+while(
+slots.length <
+timerCount
+){
+
+slots.push(
+defaultSlot(
+slots.length
+)
+);
+
+}
+
+while(
+slots.length >
+timerCount
+){
+
+slots.pop();
+
+}
+
+}
+
+function formatTime(sec){
+
+sec =
+Math.max(
+0,
+Math.floor(sec)
+);
+
+const min =
+Math.floor(
+sec / 60
+);
+
+const s =
+sec % 60;
+
+return String(min)
+.padStart(2,"0")
+
++
+
+":"
+
++
+
+String(s)
+.padStart(2,"0");
+
+}
+
+function getProgress(slot){
+
+const total =
+
+slot.minutes * 60;
+
+if(total<=0)
+return 0;
+
+return
+
+1 -
+
+(slot.remaining
+/
+total);
+
+}
+
+function render(){
+
+const grid =
+
+document.getElementById(
+"grid"
+);
+
+const countLabel =
+
+document.getElementById(
+"timerCount"
+);
+
+countLabel.textContent =
+timerCount;
+
+grid.innerHTML = "";
+
+if(timerCount === 1){
+
+grid.className =
+"grid-single";
+
+}else{
+
+grid.className =
+"grid-normal";
+
+}
+
+slots.forEach(
+
+(slot,index)=>{
+
+const progress =
+getProgress(slot);
+
+const radius = 50;
+
+const circumference =
+
+2 *
+Math.PI *
+radius;
+
+const offset =
+
+circumference -
+
+(
+progress *
+circumference
+);
+
+const intensity =
+
+Math.min(
+255,
+Math.floor(
+120 +
+(progress*135)
+)
+);
+
+const ringColor =
+
+slot.finished
+
+?
+
+"#00FF88"
+
+:
+
+`rgb(
+${intensity},
+${intensity},
+255
+)`;
+
+const card =
+
+document.createElement(
+"div"
+);
+
+card.className =
+
+timerCount===1
+
+?
+
+"card single-card"
+
+:
+
+"card";
+
+const svgSize =
+
+timerCount===1
+
+?
+
+"single-svg"
+
+:
+
+"";
+
+const centerContent =
+
+slot.finished
+
+?
+
+`<div class="finished">
+✓
+</div>`
+
+:
+
+`<div class="
+time
+${timerCount===1
+?
+'single-time'
+:
+''
+}">
+${formatTime(
+slot.remaining
+)}
+</div>`;
+
+card.innerHTML =
+
+`
+
+<div
+class="svgWrap ${svgSize}"
+data-index="${index}">
+
+<svg
+viewBox="
+0 0 120 120">
+
+<circle
+class="bg-ring"
+cx="60"
+cy="60"
+r="50">
+</circle>
+
+<circle
+class="progress-ring"
+cx="60"
+cy="60"
+r="50"
+
+style="
+
+stroke:${ringColor};
+
+stroke-dasharray:
+${circumference};
+
+stroke-dashoffset:
+${offset};
+
+">
+
+</circle>
+
+</svg>
+
+<div class="center">
+
+${centerContent}
+
+</div>
+
+</div>
+
+<div class="name">
+
+${slot.name}
+
+</div>
+
+<div class="state">
+
+${
+slot.finished
+
+?
+
+"終了"
+
+:
+
+slot.running
+
+?
+
+"実行中"
+
+:
+
+"停止中"
+}
+
+</div>
+
+`;
+
+grid.appendChild(
+card
+);
+
+});
+
+attachEvents();
+
+}
+
+function attachEvents(){
+
+document
+.querySelectorAll(
+".svgWrap"
+)
+.forEach(
+
+(el)=>{
+
+let pressTimer;
+
+const index =
+
+Number(
+el.dataset.index
+);
+
+el.addEventListener(
+"mousedown",
+()=>{
+
+pressTimer =
+setTimeout(
+
+()=>{
+
+openEditor(
+index
+);
+
+},
+
+700
+
+);
+
+}
+);
+
+el.addEventListener(
+"touchstart",
+()=>{
+
+pressTimer =
+setTimeout(
+
+()=>{
+
+openEditor(
+index
+);
+
+},
+
+700
+
+);
+
+}
+);
+
+const clearPress=()=>{
+
+clearTimeout(
+pressTimer
+);
+
+};
+
+el.addEventListener(
+"mouseup",
+clearPress
+);
+
+el.addEventListener(
+"mouseleave",
+clearPress
+);
+
+el.addEventListener(
+"touchend",
+clearPress
+);
+
+el.addEventListener(
+"click",
+()=>{
+
+toggleTimer(
+index
+);
+
+});
+
+}
+
+);
+
+}
+
+
+function toggleTimer(index){
+
+const slot =
+slots[index];
+
+if(slot.finished){
+
+slot.finished = false;
+
+slot.remaining =
+slot.minutes * 60;
+
+}
+
+if(slot.running){
+
+stopTimer(index);
+
+}else{
+
+startTimer(index);
+
+}
+
+saveData();
+
+render();
+
+}
+
+function startTimer(index){
+
+const slot =
+slots[index];
+
+if(slot.running)
+return;
+
+slot.running = true;
+
+intervals[index] =
+
+setInterval(()=>{
+
+slot.remaining--;
+
+if(
+slot.remaining <= 0
+){
+
+slot.remaining = 0;
+
+slot.running = false;
+
+slot.finished = true;
+
+clearInterval(
+intervals[index]
+);
+
+delete
+intervals[index];
+
+setTimeout(()=>{
+
+alert(
+slot.name +
+" が終了しました"
+);
+
+},100);
+
+}
+
+saveData();
+
+render();
+
+},1000);
+
+}
+
+function stopTimer(index){
+
+const slot =
+slots[index];
+
+slot.running = false;
+
+clearInterval(
+intervals[index]
+);
+
+delete
+intervals[index];
+
+saveData();
+
+render();
+
+}
+
+function startAll(){
+
+slots.forEach(
+
+(slot,index)=>{
+
+if(
+!slot.running &&
+!slot.finished
+){
+
+startTimer(
+index
+);
+
+}
+
+}
+
+);
+
+saveData();
+
+render();
+
+}
+
+function stopAll(){
+
+slots.forEach(
+
+(slot,index)=>{
+
+stopTimer(
+index
+);
+
+}
+
+);
+
+saveData();
+
+render();
+
+}
+
+function openEditor(index){
+
+currentEditIndex =
+index;
+
+const slot =
+slots[index];
+
+document
+.getElementById(
+"editName"
+)
+.value =
+slot.name;
+
+document
+.getElementById(
+"editMinutes"
+)
+.value =
+slot.minutes;
+
+document
+.getElementById(
+"editColor"
+)
+.value =
+slot.color;
+
+document
+.getElementById(
+"editDialog"
+)
+.showModal();
+
+}
+
+function saveEdit(){
+
+if(
+currentEditIndex < 0
+)
+return;
+
+const slot =
+slots[
+currentEditIndex
+];
+
+const name =
+
+document
+.getElementById(
+"editName"
+)
+.value
+.trim();
+
+const minutes =
+
+parseInt(
+
+document
+.getElementById(
+"editMinutes"
+)
+.value
+
+);
+
+const color =
+
+document
+.getElementById(
+"editColor"
+)
+.value;
+
+slot.name =
+
+name.length
+
+?
+
+name
+
+:
+
+"タイマー";
+
+slot.minutes =
+
+Math.max(
+1,
+minutes || 1
+);
+
+slot.remaining =
+
+slot.minutes * 60;
+
+slot.color =
+color;
+
+slot.finished =
+false;
+
+slot.running =
+false;
+
+clearInterval(
+intervals[
+currentEditIndex
+]
+);
+
+delete
+intervals[
+currentEditIndex
+];
+
+saveData();
+
+render();
+
+document
+.getElementById(
+"editDialog"
+)
+.close();
+
+}
+
+function increaseCount(){
+
+if(
+timerCount >= 8
+)
+return;
+
+timerCount++;
+
+while(
+slots.length <
+timerCount
+){
+
+slots.push(
+
+defaultSlot(
+slots.length
+)
+
+);
+
+}
+
+saveData();
+
+render();
+
+}
+
+function decreaseCount(){
+
+if(
+timerCount <= 1
+)
+return;
+
+timerCount--;
+
+while(
+slots.length >
+timerCount
+){
+
+const index =
+slots.length-1;
+
+clearInterval(
+intervals[index]
+);
+
+delete
+intervals[index];
+
+slots.pop();
+
+}
+
+saveData();
+
+render();
+
+}
+
+
+document
+.getElementById(
+"plusBtn"
+)
+.addEventListener(
+"click",
+increaseCount
+);
+
+document
+.getElementById(
+"minusBtn"
+)
+.addEventListener(
+"click",
+decreaseCount
+);
+
+document
+.getElementById(
+"startAllBtn"
+)
+.addEventListener(
+"click",
+startAll
+);
+
+document
+.getElementById(
+"stopAllBtn"
+)
+.addEventListener(
+"click",
+stopAll
+);
+
+document
+.getElementById(
+"saveEditBtn"
+)
+.addEventListener(
+"click",
+saveEdit
+);
+
+document
+.getElementById(
+"closeEditBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+document
+.getElementById(
+"editDialog"
+)
+.close();
+
+}
+);
+
+loadData();
+
+render();
+
+window.addEventListener(
+"beforeunload",
+saveData
+);
+
+</script>
+
+</body>
+</html>
