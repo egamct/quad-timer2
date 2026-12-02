@@ -715,8 +715,7 @@ attachEvents();
 
 }
 
-function attachEvents()
-{
+function attachEvents(){
 
 document
 .querySelectorAll(
@@ -966,3 +965,328 @@ saveData();
 render();
 
 }
+
+function openEditor(index){
+
+currentEdit = index;
+
+const slot =
+slots[index];
+
+document
+.getElementById(
+"editName"
+)
+.value =
+slot.name;
+
+document
+.getElementById(
+"editMinutes"
+)
+.value =
+slot.minutes;
+
+document
+.getElementById(
+"editColor"
+)
+.value =
+slot.color;
+
+document
+.getElementById(
+"editDialog"
+)
+.showModal();
+
+}
+
+function saveEdit(){
+
+if(currentEdit < 0)
+return;
+
+const slot =
+slots[currentEdit];
+
+slot.name =
+
+document
+.getElementById(
+"editName"
+)
+.value
+.trim() ||
+"タイマー";
+
+slot.minutes =
+
+Math.max(
+
+1,
+
+parseInt(
+
+document
+.getElementById(
+"editMinutes"
+)
+.value
+
+) || 1
+
+);
+
+slot.color =
+
+document
+.getElementById(
+"editColor"
+)
+.value;
+
+slot.running =
+false;
+
+slot.finished =
+false;
+
+slot.remaining =
+
+slot.minutes *
+60;
+
+clearInterval(
+intervals[currentEdit]
+);
+
+delete
+intervals[currentEdit];
+
+saveData();
+
+render();
+
+document
+.getElementById(
+"editDialog"
+)
+.close();
+
+}
+
+function addTimer(){
+
+if(timerCount>=8)
+return;
+
+timerCount++;
+
+slots.push(
+createDefaultSlot(
+slots.length
+)
+);
+
+saveData();
+
+render();
+
+}
+
+function removeTimer(){
+
+if(timerCount<=1)
+return;
+
+timerCount--;
+
+const idx =
+slots.length-1;
+
+clearInterval(
+intervals[idx]
+);
+
+delete
+intervals[idx];
+
+slots.pop();
+
+saveData();
+
+render();
+
+}
+
+function allStart(){
+
+slots.forEach(
+
+(slot,index)=>{
+
+if(
+!slot.running &&
+!slot.finished
+){
+
+startTimer(
+index
+);
+
+}
+
+}
+
+);
+
+}
+
+function allStop(){
+
+slots.forEach(
+
+(slot,index)=>{
+
+stopTimer(
+index
+);
+
+}
+
+);
+
+}
+
+function showPresetMenu(){
+
+alert(
+
+"Ver5.1予定機能\n\n" +
+
+"・仕事\n" +
+
+"・健康\n" +
+
+"・お気に入り\n\n" +
+
+"近日対応"
+
+);
+
+}
+
+document
+.getElementById(
+"plusBtn"
+)
+.addEventListener(
+"click",
+addTimer
+);
+
+document
+.getElementById(
+"minusBtn"
+)
+.addEventListener(
+"click",
+removeTimer
+);
+
+document
+.getElementById(
+"menuBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+document
+.getElementById(
+"menuDialog"
+)
+.showModal();
+
+}
+);
+
+document
+.getElementById(
+"closeMenuBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+document
+.getElementById(
+"menuDialog"
+)
+.close();
+
+}
+);
+
+document
+.getElementById(
+"allStartBtn"
+)
+.addEventListener(
+"click",
+allStart
+);
+
+document
+.getElementById(
+"allStopBtn"
+)
+.addEventListener(
+"click",
+allStop
+);
+
+document
+.getElementById(
+"presetBtn"
+)
+.addEventListener(
+"click",
+showPresetMenu
+);
+
+document
+.getElementById(
+"saveEditBtn"
+)
+.addEventListener(
+"click",
+saveEdit
+);
+
+document
+.getElementById(
+"closeEditBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+document
+.getElementById(
+"editDialog"
+)
+.close();
+
+}
+);
+
+loadData();
+
+render();
+
+</script>
+
+</body>
+</html>
