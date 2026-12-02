@@ -1,16 +1,22 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-
 <meta charset="UTF-8">
-
-<meta
-name="viewport"
+<meta name="viewport"
 content="width=device-width,initial-scale=1">
 
-<title>QUAD TIMER v4.2</title>
+<title>QUAD TIMER v5.0</title>
 
 <style>
+
+:root{
+
+--bg:#111;
+--panel:#1d1d1d;
+--text:#fff;
+--sub:#777;
+
+}
 
 *{
 margin:0;
@@ -24,47 +30,63 @@ sans-serif;
 
 body{
 
-background:#111;
+background:var(--bg);
 
-color:white;
+color:var(--text);
 
 padding:12px;
 
-max-width:900px;
+max-width:1000px;
 
 margin:auto;
 
 }
 
-h1{
-
-text-align:center;
-
-margin-bottom:15px;
-
-font-size:28px;
-
-}
-
-.topbar{
+.header{
 
 display:flex;
 
-justify-content:center;
+justify-content:space-between;
 
 align-items:center;
-
-gap:15px;
 
 margin-bottom:15px;
 
 }
 
-.topbar button{
+.title-area{
 
-width:42px;
+display:flex;
 
-height:42px;
+align-items:center;
+
+gap:10px;
+
+}
+
+.title{
+
+font-size:28px;
+
+font-weight:700;
+
+}
+
+.counter{
+
+display:flex;
+
+align-items:center;
+
+gap:8px;
+
+}
+
+.counter button{
+
+width:34px;
+
+height:34px;
 
 border:none;
 
@@ -74,19 +96,31 @@ background:#333;
 
 color:white;
 
-font-size:22px;
+font-size:20px;
 
 }
 
 #timerCount{
 
-font-size:24px;
+font-size:20px;
 
 font-weight:bold;
 
-min-width:40px;
+min-width:24px;
 
 text-align:center;
+
+}
+
+.menuBtn{
+
+border:none;
+
+background:none;
+
+color:white;
+
+font-size:28px;
 
 }
 
@@ -94,31 +128,20 @@ text-align:center;
 
 display:grid;
 
+grid-template-columns:
+repeat(2,1fr);
+
 gap:12px;
-
-}
-
-.grid-normal{
-
-grid-template-columns:
-1fr 1fr;
-
-}
-
-.grid-single{
-
-grid-template-columns:
-1fr;
 
 }
 
 .card{
 
-background:#1d1d1d;
+background:var(--panel);
 
-border-radius:18px;
+border-radius:20px;
 
-padding:10px;
+padding:12px;
 
 display:flex;
 
@@ -126,57 +149,23 @@ flex-direction:column;
 
 align-items:center;
 
-user-select:none;
-
 }
 
-.single-card {
+.card.single{
 
-padding:20px;
-
-}
-
-.name{
-
-font-size:15px;
-
-font-weight:bold;
-
-margin-top:8px;
-
-text-align:center;
-
-}
-
-.state{
-
-font-size:12px;
-
-opacity:.7;
-
-margin-top:4px;
-
+grid-column:
+1 / -1;
 }
 
 .svgWrap{
 
-width:140px;
-
-height:140px;
-
 position:relative;
 
+width:150px;
+
+height:150px;
+
 cursor:pointer;
-
-touch-action:manipulation;
-
-}
-
-.single-svg{
-
-width:220px;
-
-height:220px;
 
 }
 
@@ -186,7 +175,8 @@ width:100%;
 
 height:100%;
 
-transform:rotate(-90deg);
+transform:
+rotate(-90deg);
 
 }
 
@@ -194,7 +184,7 @@ transform:rotate(-90deg);
 
 fill:none;
 
-stroke:#303030;
+stroke:#444;
 
 stroke-width:10;
 
@@ -209,8 +199,8 @@ stroke-width:10;
 stroke-linecap:round;
 
 transition:
-stroke-dashoffset .4s linear,
-stroke .4s linear;
+stroke-dashoffset .4s,
+stroke .4s;
 
 }
 
@@ -222,95 +212,54 @@ inset:0;
 
 display:flex;
 
-flex-direction:column;
-
 justify-content:center;
 
 align-items:center;
+
+flex-direction:column;
 
 }
 
 .time{
 
-font-size:22px;
+font-size:24px;
 
 font-weight:bold;
 
 }
 
-.single-time{
+.status{
 
-font-size:42px;
+font-size:26px;
+
+margin-top:4px;
 
 }
 
-.finished{
+.name{
 
-font-size:44px;
+margin-top:10px;
+
+font-size:15px;
 
 font-weight:bold;
 
-color:#00ff88;
-
-}
-
-.actions{
-
-margin-top:20px;
-
-display:flex;
-
-gap:10px;
-
-}
-
-.actions button{
-
-flex:1;
-
-border:none;
-
-padding:14px;
-
-border-radius:12px;
-
-font-size:16px;
-
-font-weight:bold;
-
-}
-
-.start-all{
-
-background:#1f80ff;
-
-color:white;
-
-}
-
-.stop-all{
-
-background:#444;
-
-color:white;
+text-align:center;
 
 }
 
 dialog{
 
+width:min(
+92vw,
+360px
+);
+
 border:none;
 
-border-radius:20px;
+border-radius:18px;
 
 padding:20px;
-
-width:min(92vw,350px);
-
-}
-
-dialog h3{
-
-margin-bottom:10px;
 
 }
 
@@ -318,57 +267,49 @@ dialog input{
 
 width:100%;
 
-padding:10px;
+padding:12px;
 
 margin-bottom:10px;
 
 }
 
-.dialog-buttons{
+dialog button{
 
-display:flex;
+padding:10px 14px;
 
-gap:10px;
-
-margin-top:10px;
+margin-right:6px;
 
 }
 
-.dialog-buttons button{
+@media(
+orientation:landscape
+){
 
-flex::.7;
+#grid{
 
-text-align:center;
-
-}
-
-@media(max-width:420px){
-
-.svgWrap{
-
-width:120px;
-
-height:120px;
-
-}
-
-.time{
-
-font-size:18px;
+grid-template-columns:
+repeat(3,1fr);
 
 }
 
 }
 
 </style>
-
 </head>
 
 <body>
 
-<h1>QUAD TIMER</h1>
+<div class="header">
 
-<div class="topbar">
+<div class="title-area">
+
+<div class="title">
+
+QUAD TIMER
+
+</div>
+
+<div class="counter">
 
 <button id="minusBtn">
 −
@@ -379,42 +320,24 @@ font-size:18px;
 </div>
 
 <button id="plusBtn">
-＋
++
 </button>
 
 </div>
 
-<div
-id="grid"
-class="grid-normal">
 </div>
-
-<div class="actions">
 
 <button
-class="start-all"
-id="startAllBtn">
+id="menuBtn"
+class="menuBtn">
 
-ALL START
-
-</button>
-
-<button
-class="stop-all"
-id="stopAllBtn">
-
-ALL STOP
+⋮
 
 </button>
 
 </div>
 
-<div class="notice">
-
-短押し：開始/停止<br>
-長押し：編集
-
-</div>
+<div id="grid"></div>
 
 <dialog id="editDialog">
 
@@ -422,19 +345,23 @@ ALL STOP
 
 <input
 id="editName"
-placeholder="名前">
+placeholder="タイマー名">
 
 <input
 id="editMinutes"
 type="number"
 min="1"
-placeholder="時間(分)">
+placeholder="時間（分）">
+
+<label>
+リングカラー
+</label>
 
 <input
 id="editColor"
 type="color">
 
-<div class="dialog-buttons">
+<br><br>
 
 <button id="saveEditBtn">
 保存
@@ -444,20 +371,48 @@ type="color">
 閉じる
 </button>
 
-</div>
+</dialog>
+
+<dialog id="menuDialog">
+
+<h3>
+メニュー
+</h3>
+
+<button id="allStartBtn">
+ALL START
+</button>
+
+<br><br>
+
+<button id="allStopBtn">
+ALL STOP
+</button>
+
+<br><br>
+
+<button id="presetBtn">
+プリセット
+</button>
+
+<br><br>
+
+<button id="closeMenuBtn">
+閉じる
+</button>
 
 </dialog>
 
 <script>
 
 const STORAGE_KEY =
-"quad_timer_v42";
-
-let slots = [];
+"quadTimerV5";
 
 let timerCount = 4;
 
-let currentEditIndex = -1;
+let slots = [];
+
+let currentEdit = -1;
 
 const intervals = {};
 
@@ -466,15 +421,15 @@ const colors = [
 "#4DA3FF",
 "#FF9800",
 "#BA68C8",
-"#FFFFFF",
 "#00C853",
 "#FF4081",
 "#00BCD4",
-"#FFD600"
+"#FFD600",
+"#FFFFFF"
 
 ];
 
-function defaultSlot(index){
+function createDefaultSlot(index){
 
 return {
 
@@ -487,20 +442,19 @@ minutes:5,
 remaining:
 5*60,
 
-running:false,
-
-finished:false,
-
 color:
 colors[
 index %
 colors.length
-]
+],
+
+running:false,
+
+finished:false
 
 };
 
 }
-
 
 function saveData(){
 
@@ -525,9 +479,7 @@ function loadData(){
 const saved =
 
 localStorage.getItem(
-
 STORAGE_KEY
-
 );
 
 if(saved){
@@ -539,18 +491,12 @@ const data =
 JSON.parse(saved);
 
 timerCount =
-Math.min(
-8,
-Math.max(
-1,
-data.timerCount || 4
-)
-);
+data.timerCount || 4;
 
 slots =
 data.slots || [];
 
-}catch(e){
+}catch{
 
 slots=[];
 
@@ -564,19 +510,12 @@ timerCount
 ){
 
 slots.push(
-defaultSlot(
+
+createDefaultSlot(
 slots.length
 )
+
 );
-
-}
-
-while(
-slots.length >
-timerCount
-){
-
-slots.pop();
 
 }
 
@@ -591,14 +530,16 @@ Math.floor(sec)
 );
 
 const min =
-Math.floor(
-sec / 60
-);
+
+Math.floor(sec/60);
 
 const s =
+
 sec % 60;
 
-return String(min)
+return
+
+String(min)
 .padStart(2,"0")
 
 +
@@ -616,18 +557,18 @@ function getProgress(slot){
 
 const total =
 
-slot.minutes * 60;
+slot.minutes *
+60;
 
 if(total<=0)
 return 0;
 
-return
+return 1 -
 
-1 -
-
-(slot.remaining
-/
-total);
+(
+slot.remaining /
+total
+);
 
 }
 
@@ -639,28 +580,7 @@ document.getElementById(
 "grid"
 );
 
-const countLabel =
-
-document.getElementById(
-"timerCount"
-);
-
-countLabel.textContent =
-timerCount;
-
 grid.innerHTML = "";
-
-if(timerCount === 1){
-
-grid.className =
-"grid-single";
-
-}else{
-
-grid.className =
-"grid-normal";
-
-}
 
 slots.forEach(
 
@@ -686,98 +606,40 @@ progress *
 circumference
 );
 
-const intensity =
-
-Math.min(
-255,
-Math.floor(
-120 +
-(progress*135)
-)
-);
-
-const ringColor =
-
-slot.finished
-
-?
-
-"#00FF88"
-
-:
-
-`rgb(
-${intensity},
-${intensity},
-255
-)`;
-
 const card =
 
 document.createElement(
 "div"
 );
 
-card.className =
+if(timerCount===1){
 
-timerCount===1
+card.classList.add(
+"single"
+);
 
-?
+}
 
-"card single-card"
-
-:
-
-"card";
-
-const svgSize =
-
-timerCount===1
-
-?
-
-"single-svg"
-
-:
-
-"";
-
-const centerContent =
+let statusIcon =
 
 slot.finished
+? "✓"
+: slot.running
+? "▶"
+: "⏸";
 
-?
-
-`<div class="finished">
-✓
-</div>`
-
-:
-
-`<div class="
-time
-${timerCount===1
-?
-'single-time'
-:
-''
-}">
-${formatTime(
-slot.remaining
-)}
-</div>`;
+card.className +=
+" card";
 
 card.innerHTML =
 
 `
-
 <div
-class="svgWrap ${svgSize}"
+class="svgWrap"
 data-index="${index}">
 
 <svg
-viewBox="
-0 0 120 120">
+viewBox="0 0 120 120">
 
 <circle
 class="bg-ring"
@@ -794,7 +656,8 @@ r="50"
 
 style="
 
-stroke:${ringColor};
+stroke:
+${slot.color};
 
 stroke-dasharray:
 ${circumference};
@@ -802,15 +665,33 @@ ${circumference};
 stroke-dashoffset:
 ${offset};
 
+opacity:
+${0.25 +
+(progress*0.75)};
+
 ">
 
 </circle>
 
 </svg>
 
-<div class="center">
+<div
+class="center">
 
-${centerContent}
+<div class="time">
+
+${formatTime(
+slot.remaining
+)}
+
+</div>
+
+<div
+class="status">
+
+${statusIcon}
+
+</div>
 
 </div>
 
@@ -819,30 +700,6 @@ ${centerContent}
 <div class="name">
 
 ${slot.name}
-
-</div>
-
-<div class="state">
-
-${
-slot.finished
-
-?
-
-"終了"
-
-:
-
-slot.running
-
-?
-
-"実行中"
-
-:
-
-"停止中"
-}
 
 </div>
 
@@ -864,11 +721,10 @@ document
 .querySelectorAll(
 ".svgWrap"
 )
+
 .forEach(
 
 (el)=>{
-
-let pressTimer;
 
 const index =
 
@@ -876,89 +732,89 @@ Number(
 el.dataset.index
 );
 
-el.addEventListener(
-"mousedown",
-()=>{
+let longPress =
+false;
 
-pressTimer =
-setTimeout(
+let timer;
 
-()=>{
-
-openEditor(
-index
-);
-
-},
-
-700
-
-);
-
-}
-);
+let lastTap = 0;
 
 el.addEventListener(
 "touchstart",
-()=>{
-
-pressTimer =
-setTimeout(
 
 ()=>{
+
+longPress = false;
+
+timer =
+setTimeout(()=>{
+
+longPress = true;
 
 openEditor(
 index
 );
 
-},
-
-700
-
-);
+},700);
 
 }
-);
 
-const clearPress=()=>{
-
-clearTimeout(
-pressTimer
-);
-
-};
-
-el.addEventListener(
-"mouseup",
-clearPress
-);
-
-el.addEventListener(
-"mouseleave",
-clearPress
 );
 
 el.addEventListener(
 "touchend",
-clearPress
+
+()=>{
+
+clearTimeout(
+timer
+);
+
+}
+
 );
 
 el.addEventListener(
 "click",
+
 ()=>{
+
+if(longPress)
+return;
+
+const now =
+Date.now();
+
+if(
+now-lastTap
+<300
+){
+
+resetTimer(
+index
+);
+
+lastTap = 0;
+
+return;
+
+}
+
+lastTap = now;
 
 toggleTimer(
 index
 );
 
-});
-
 }
 
 );
 
 }
 
+);
+
+}
 
 function toggleTimer(index){
 
@@ -967,20 +823,27 @@ slots[index];
 
 if(slot.finished){
 
-slot.finished = false;
+slot.finished =
+false;
 
 slot.remaining =
-slot.minutes * 60;
+
+slot.minutes *
+60;
 
 }
 
 if(slot.running){
 
-stopTimer(index);
+stopTimer(
+index
+);
 
 }else{
 
-startTimer(index);
+startTimer(
+index
+);
 
 }
 
@@ -1023,14 +886,31 @@ intervals[index]
 delete
 intervals[index];
 
-setTimeout(()=>{
+if(
+navigator.vibrate
+){
 
-alert(
-slot.name +
-" が終了しました"
+navigator.vibrate(
+
+[
+300,
+150,
+300,
+150,
+300
+]
+
 );
 
-},100);
+}
+
+alert(
+
+slot.name +
+
+" が終了しました"
+
+);
 
 }
 
@@ -1047,7 +927,8 @@ function stopTimer(index){
 const slot =
 slots[index];
 
-slot.running = false;
+slot.running =
+false;
 
 clearInterval(
 intervals[index]
@@ -1062,323 +943,25 @@ render();
 
 }
 
-function startAll(){
+function resetTimer(index){
 
-slots.forEach(
-
-(slot,index)=>{
-
-if(
-!slot.running &&
-!slot.finished
-){
-
-startTimer(
-index
-);
-
-}
-
-}
-
-);
-
-saveData();
-
-render();
-
-}
-
-function stopAll(){
-
-slots.forEach(
-
-(slot,index)=>{
+const slot =
+slots[index];
 
 stopTimer(
 index
 );
 
-}
-
-);
-
-saveData();
-
-render();
-
-}
-
-function openEditor(index){
-
-currentEditIndex =
-index;
-
-const slot =
-slots[index];
-
-document
-.getElementById(
-"editName"
-)
-.value =
-slot.name;
-
-document
-.getElementById(
-"editMinutes"
-)
-.value =
-slot.minutes;
-
-document
-.getElementById(
-"editColor"
-)
-.value =
-slot.color;
-
-document
-.getElementById(
-"editDialog"
-)
-.showModal();
-
-}
-
-function saveEdit(){
-
-if(
-currentEditIndex < 0
-)
-return;
-
-const slot =
-slots[
-currentEditIndex
-];
-
-const name =
-
-document
-.getElementById(
-"editName"
-)
-.value
-.trim();
-
-const minutes =
-
-parseInt(
-
-document
-.getElementById(
-"editMinutes"
-)
-.value
-
-);
-
-const color =
-
-document
-.getElementById(
-"editColor"
-)
-.value;
-
-slot.name =
-
-name.length
-
-?
-
-name
-
-:
-
-"タイマー";
-
-slot.minutes =
-
-Math.max(
-1,
-minutes || 1
-);
-
-slot.remaining =
-
-slot.minutes * 60;
-
-slot.color =
-color;
-
 slot.finished =
 false;
 
-slot.running =
-false;
+slot.remaining =
 
-clearInterval(
-intervals[
-currentEditIndex
-]
-);
-
-delete
-intervals[
-currentEditIndex
-];
-
-saveData();
-
-render();
-
-document
-.getElementById(
-"editDialog"
-)
-.close();
-
-}
-
-function increaseCount(){
-
-if(
-timerCount >= 8
-)
-return;
-
-timerCount++;
-
-while(
-slots.length <
-timerCount
-){
-
-slots.push(
-
-defaultSlot(
-slots.length
-)
-
-);
-
-}
+slot.minutes *
+60;
 
 saveData();
 
 render();
 
 }
-
-function decreaseCount(){
-
-if(
-timerCount <= 1
-)
-return;
-
-timerCount--;
-
-while(
-slots.length >
-timerCount
-){
-
-const index =
-slots.length-1;
-
-clearInterval(
-intervals[index]
-);
-
-delete
-intervals[index];
-
-slots.pop();
-
-}
-
-saveData();
-
-render();
-
-}
-
-
-document
-.getElementById(
-"plusBtn"
-)
-.addEventListener(
-"click",
-increaseCount
-);
-
-document
-.getElementById(
-"minusBtn"
-)
-.addEventListener(
-"click",
-decreaseCount
-);
-
-document
-.getElementById(
-"startAllBtn"
-)
-.addEventListener(
-"click",
-startAll
-);
-
-document
-.getElementById(
-"stopAllBtn"
-)
-.addEventListener(
-"click",
-stopAll
-);
-
-document
-.getElementById(
-"saveEditBtn"
-)
-.addEventListener(
-"click",
-saveEdit
-);
-
-document
-.getElementById(
-"closeEditBtn"
-)
-.addEventListener(
-"click",
-()=>{
-
-document
-.getElementById(
-"editDialog"
-)
-.close();
-
-}
-);
-
-loadData();
-
-render();
-
-window.addEventListener(
-"beforeunload",
-saveData
-);
-
-</script>
-
-</body>
-</html>
