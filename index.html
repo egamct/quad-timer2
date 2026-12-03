@@ -1,11 +1,19 @@
 <!DOCTYPE html>
 <html lang="ja">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width,initial-scale=1">
 
-<title>QUAD TIMER v5.0</title>
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="
+width=device-width,
+initial-scale=1,
+maximum-scale=1,
+user-scalable=no">
+
+<title>QUAD TIMER v5.1</title>
 
 <style>
 
@@ -13,26 +21,40 @@ content="width=device-width,initial-scale=1">
 
 --bg:#111;
 --panel:#1d1d1d;
---text:#fff;
+--text:#ffffff;
 --sub:#777;
 
 }
 
 *{
+
 margin:0;
 padding:0;
 box-sizing:border-box;
+
+-webkit-tap-highlight-color:
+transparent;
+
 font-family:
+
 -apple-system,
+
 BlinkMacSystemFont,
+
 sans-serif;
+
 }
 
+html,
 body{
 
 background:var(--bg);
 
 color:var(--text);
+
+}
+
+body{
 
 padding:12px;
 
@@ -154,7 +176,8 @@ align-items:center;
 .card.single{
 
 grid-column:
-1 / -1;
+1/-1;
+
 }
 
 .svgWrap{
@@ -166,6 +189,10 @@ width:150px;
 height:150px;
 
 cursor:pointer;
+
+touch-action:manipulation;
+
+user-select:none;
 
 }
 
@@ -199,8 +226,8 @@ stroke-width:10;
 stroke-linecap:round;
 
 transition:
-stroke-dashoffset .4s,
-stroke .4s;
+stroke-dashoffset .4s linear,
+opacity .4s linear;
 
 }
 
@@ -212,11 +239,13 @@ inset:0;
 
 display:flex;
 
+flex-direction:column;
+
 justify-content:center;
 
 align-items:center;
 
-flex-direction:column;
+pointer-events:none;
 
 }
 
@@ -226,13 +255,17 @@ font-size:24px;
 
 font-weight:bold;
 
+color:white;
+
+line-height:1;
+
 }
 
 .status{
 
-font-size:26px;
+font-size:24px;
 
-margin-top:4px;
+margin-top:6px;
 
 }
 
@@ -240,11 +273,11 @@ margin-top:4px;
 
 margin-top:10px;
 
+text-align:center;
+
 font-size:15px;
 
 font-weight:bold;
-
-text-align:center;
 
 }
 
@@ -281,9 +314,8 @@ margin-right:6px;
 
 }
 
-@media(
-orientation:landscape
-){
+@media
+(orientation:landscape){
 
 #grid{
 
@@ -295,6 +327,7 @@ repeat(3,1fr);
 }
 
 </style>
+
 </head>
 
 <body>
@@ -345,7 +378,7 @@ class="menuBtn">
 
 <input
 id="editName"
-placeholder="タイマー名">
+placeholder="名前">
 
 <input
 id="editMinutes"
@@ -406,7 +439,7 @@ ALL STOP
 <script>
 
 const STORAGE_KEY =
-"quadTimerV5";
+"quadTimerV51";
 
 let timerCount = 4;
 
@@ -580,6 +613,11 @@ document.getElementById(
 "grid"
 );
 
+document.getElementById(
+"timerCount"
+).textContent =
+timerCount;
+
 grid.innerHTML = "";
 
 slots.forEach(
@@ -607,10 +645,12 @@ circumference
 );
 
 const card =
-
 document.createElement(
 "div"
 );
+
+card.className =
+"card";
 
 if(timerCount===1){
 
@@ -620,20 +660,20 @@ card.classList.add(
 
 }
 
-let statusIcon =
+const statusIcon =
 
 slot.finished
+
 ? "✓"
+
 : slot.running
+
 ? "▶"
+
 : "⏸";
 
-card.className +=
-" card";
+card.innerHTML = `
 
-card.innerHTML =
-
-`
 <div
 class="svgWrap"
 data-index="${index}">
@@ -655,9 +695,7 @@ cy="60"
 r="50"
 
 style="
-
-stroke:
-${slot.color};
+stroke:${slot.color};
 
 stroke-dasharray:
 ${circumference};
@@ -666,31 +704,24 @@ stroke-dashoffset:
 ${offset};
 
 opacity:
-${0.25 +
-(progress*0.75)};
-
+${0.2 +
+(progress*0.8)};
 ">
 
 </circle>
 
 </svg>
 
-<div
-class="center">
+<div class="center">
 
 <div class="time">
-
 ${formatTime(
 slot.remaining
 )}
-
 </div>
 
-<div
-class="status">
-
+<div class="status">
 ${statusIcon}
-
 </div>
 
 </div>
@@ -698,9 +729,7 @@ ${statusIcon}
 </div>
 
 <div class="name">
-
 ${slot.name}
-
 </div>
 
 `;
@@ -722,9 +751,7 @@ document
 ".svgWrap"
 )
 
-.forEach(
-
-(el)=>{
+.forEach(el=>{
 
 const index =
 
@@ -735,7 +762,7 @@ el.dataset.index
 let longPress =
 false;
 
-let timer;
+let pressTimer;
 
 let lastTap = 0;
 
@@ -744,12 +771,12 @@ el.addEventListener(
 
 ()=>{
 
-longPress = false;
+longPress=false;
 
-timer =
+pressTimer=
 setTimeout(()=>{
 
-longPress = true;
+longPress=true;
 
 openEditor(
 index
@@ -759,6 +786,8 @@ index
 
 }
 
+,{passive:true}
+
 );
 
 el.addEventListener(
@@ -767,40 +796,31 @@ el.addEventListener(
 ()=>{
 
 clearTimeout(
-timer
+pressTimer
 );
-
-}
-
-);
-
-el.addEventListener(
-"click",
-
-()=>{
-
-if(longPress)
-return;
 
 const now =
 Date.now();
 
+if(longPress)
+return;
+
 if(
 now-lastTap
-<300
+<500
 ){
 
 resetTimer(
 index
 );
 
-lastTap = 0;
+lastTap=0;
 
 return;
 
 }
 
-lastTap = now;
+lastTap=now;
 
 toggleTimer(
 index
@@ -810,9 +830,7 @@ index
 
 );
 
-}
-
-);
+});
 
 }
 
@@ -827,23 +845,17 @@ slot.finished =
 false;
 
 slot.remaining =
-
-slot.minutes *
-60;
+slot.minutes*60;
 
 }
 
 if(slot.running){
 
-stopTimer(
-index
-);
+stopTimer(index);
 
 }else{
 
-startTimer(
-index
-);
+startTimer(index);
 
 }
 
@@ -861,23 +873,23 @@ slots[index];
 if(slot.running)
 return;
 
-slot.running = true;
+slot.running=true;
 
-intervals[index] =
+intervals[index]=
 
 setInterval(()=>{
 
 slot.remaining--;
 
 if(
-slot.remaining <= 0
+slot.remaining<=0
 ){
 
-slot.remaining = 0;
+slot.remaining=0;
 
-slot.running = false;
+slot.running=false;
 
-slot.finished = true;
+slot.finished=true;
 
 clearInterval(
 intervals[index]
@@ -891,7 +903,6 @@ navigator.vibrate
 ){
 
 navigator.vibrate(
-
 [
 300,
 150,
@@ -899,17 +910,13 @@ navigator.vibrate(
 150,
 300
 ]
-
 );
 
 }
 
 alert(
-
 slot.name +
-
 " が終了しました"
-
 );
 
 }
@@ -927,8 +934,7 @@ function stopTimer(index){
 const slot =
 slots[index];
 
-slot.running =
-false;
+slot.running=false;
 
 clearInterval(
 intervals[index]
@@ -948,17 +954,19 @@ function resetTimer(index){
 const slot =
 slots[index];
 
-stopTimer(
-index
+slot.running=false;
+
+slot.finished=false;
+
+clearInterval(
+intervals[index]
 );
 
-slot.finished =
-false;
+delete
+intervals[index];
 
 slot.remaining =
-
-slot.minutes *
-60;
+slot.minutes*60;
 
 saveData();
 
@@ -968,30 +976,30 @@ render();
 
 function openEditor(index){
 
-currentEdit = index;
+currentEdit=index;
 
-const slot =
+const slot=
 slots[index];
 
 document
 .getElementById(
 "editName"
 )
-.value =
+.value=
 slot.name;
 
 document
 .getElementById(
 "editMinutes"
 )
-.value =
+.value=
 slot.minutes;
 
 document
 .getElementById(
 "editColor"
 )
-.value =
+.value=
 slot.color;
 
 document
@@ -1004,26 +1012,28 @@ document
 
 function saveEdit(){
 
-if(currentEdit < 0)
+if(currentEdit<0)
 return;
 
-const slot =
+const slot=
 slots[currentEdit];
 
-slot.name =
+slot.name=
 
 document
 .getElementById(
 "editName"
 )
 .value
-.trim() ||
+.trim()
+
+||
+
 "タイマー";
 
-slot.minutes =
+slot.minutes=
 
 Math.max(
-
 1,
 
 parseInt(
@@ -1034,11 +1044,13 @@ document
 )
 .value
 
-) || 1
+)
+
+|| 1
 
 );
 
-slot.color =
+slot.color=
 
 document
 .getElementById(
@@ -1046,16 +1058,12 @@ document
 )
 .value;
 
-slot.running =
-false;
+slot.running=false;
 
-slot.finished =
-false;
+slot.finished=false;
 
-slot.remaining =
-
-slot.minutes *
-60;
+slot.remaining=
+slot.minutes*60;
 
 clearInterval(
 intervals[currentEdit]
@@ -1084,9 +1092,11 @@ return;
 timerCount++;
 
 slots.push(
+
 createDefaultSlot(
 slots.length
 )
+
 );
 
 saveData();
@@ -1102,7 +1112,7 @@ return;
 
 timerCount--;
 
-const idx =
+const idx=
 slots.length-1;
 
 clearInterval(
@@ -1127,7 +1137,8 @@ slots.forEach(
 (slot,index)=>{
 
 if(
-!slot.running &&
+!slot.running
+&&
 !slot.finished
 ){
 
@@ -1140,6 +1151,8 @@ index
 }
 
 );
+
+render();
 
 }
 
@@ -1157,21 +1170,23 @@ index
 
 );
 
+render();
+
 }
 
 function showPresetMenu(){
 
 alert(
 
-"Ver5.1予定機能\n\n" +
+"Ver5.2予定\n\n" +
 
-"・仕事\n" +
+"仕事\n" +
 
-"・健康\n" +
+"健康\n" +
 
-"・お気に入り\n\n" +
+"お気に入り\n\n" +
 
-"近日対応"
+"プリセット対応予定"
 
 );
 
