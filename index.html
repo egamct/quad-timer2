@@ -643,37 +643,35 @@ circumference -
 progress *
 circumference
 );
-
 const card =
-document.createElement(
-"div"
-);
+document.createElement("div");
 
-card.className =
-"card";
+card.className="card";
 
 if(timerCount===1){
-
-card.classList.add(
-"single"
-);
-
+card.classList.add("single");
 }
 
 const statusIcon =
-
 slot.finished
-
 ? "✓"
-
 : slot.running
-
 ? "▶"
-
 : "⏸";
 
-card.innerHTML = `
+let timeText = "00:00";
 
+if(
+typeof slot.remaining ===
+"number"
+){
+timeText =
+formatTime(
+slot.remaining
+);
+}
+
+card.innerHTML = `
 <div
 class="svgWrap"
 data-index="${index}">
@@ -693,21 +691,11 @@ class="progress-ring"
 cx="60"
 cy="60"
 r="50"
-
 style="
 stroke:${slot.color};
-
-stroke-dasharray:
-${circumference};
-
-stroke-dashoffset:
-${offset};
-
-opacity:
-${0.2 +
-(progress*0.8)};
+stroke-dasharray:${circumference};
+stroke-dashoffset:${offset};
 ">
-
 </circle>
 
 </svg>
@@ -715,9 +703,7 @@ ${0.2 +
 <div class="center">
 
 <div class="time">
-${formatTime(
-slot.remaining
-)}
+${timeText}
 </div>
 
 <div class="status">
@@ -731,246 +717,13 @@ ${statusIcon}
 <div class="name">
 ${slot.name}
 </div>
-
 `;
 
-grid.appendChild(
-card
-);
+grid.appendChild(card);
 
 });
 
 attachEvents();
-
-}
-
-function attachEvents(){
-
-document
-.querySelectorAll(
-".svgWrap"
-)
-
-.forEach(el=>{
-
-const index =
-
-Number(
-el.dataset.index
-);
-
-let longPress =
-false;
-
-let pressTimer;
-
-let lastTap = 0;
-
-el.addEventListener(
-"touchstart",
-
-()=>{
-
-longPress=false;
-
-pressTimer=
-setTimeout(()=>{
-
-longPress=true;
-
-openEditor(
-index
-);
-
-},700);
-
-}
-
-,{passive:true}
-
-);
-
-el.addEventListener(
-"touchend",
-
-()=>{
-
-clearTimeout(
-pressTimer
-);
-
-const now =
-Date.now();
-
-if(longPress)
-return;
-
-if(
-now-lastTap
-<500
-){
-
-resetTimer(
-index
-);
-
-lastTap=0;
-
-return;
-
-}
-
-lastTap=now;
-
-toggleTimer(
-index
-);
-
-}
-
-);
-
-});
-
-}
-
-function toggleTimer(index){
-
-const slot =
-slots[index];
-
-if(slot.finished){
-
-slot.finished =
-false;
-
-slot.remaining =
-slot.minutes*60;
-
-}
-
-if(slot.running){
-
-stopTimer(index);
-
-}else{
-
-startTimer(index);
-
-}
-
-saveData();
-
-render();
-
-}
-
-function startTimer(index){
-
-const slot =
-slots[index];
-
-if(slot.running)
-return;
-
-slot.running=true;
-
-intervals[index]=
-
-setInterval(()=>{
-
-slot.remaining--;
-
-if(
-slot.remaining<=0
-){
-
-slot.remaining=0;
-
-slot.running=false;
-
-slot.finished=true;
-
-clearInterval(
-intervals[index]
-);
-
-delete
-intervals[index];
-
-if(
-navigator.vibrate
-){
-
-navigator.vibrate(
-[
-300,
-150,
-300,
-150,
-300
-]
-);
-
-}
-
-alert(
-slot.name +
-" が終了しました"
-);
-
-}
-
-saveData();
-
-render();
-
-},1000);
-
-}
-
-function stopTimer(index){
-
-const slot =
-slots[index];
-
-slot.running=false;
-
-clearInterval(
-intervals[index]
-);
-
-delete
-intervals[index];
-
-saveData();
-
-render();
-
-}
-
-function resetTimer(index){
-
-const slot =
-slots[index];
-
-slot.running=false;
-
-slot.finished=false;
-
-clearInterval(
-intervals[index]
-);
-
-delete
-intervals[index];
-
-slot.remaining =
-slot.minutes*60;
-
-saveData();
-
-render();
 
 }
 
