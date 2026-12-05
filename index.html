@@ -583,33 +583,28 @@ slots.length
 
 function formatTime(sec){
 
-sec =
-Math.max(
+sec = Math.max(
 0,
 Math.floor(sec)
 );
 
 const min =
-
-Math.floor(sec/60);
+Math.floor(
+sec / 60
+);
 
 const s =
-
 sec % 60;
 
-return
-
+return (
 String(min)
 .padStart(2,"0")
-
 +
-
 ":"
-
 +
-
 String(s)
-.padStart(2,"0");
+.padStart(2,"0")
+);
 
 }
 
