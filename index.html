@@ -736,6 +736,12 @@ ${slot.name}
 
 <button
 class="resetBtn"
+style="
+font-size:28px;
+margin-left:8px;
+padding:4px 8px;
+"
+
 data-reset="${index}">
 
 ↺
@@ -1056,20 +1062,26 @@ document
 
 function closeFinishedDialog(){
 
-document
-.getElementById(
+const dialog =
+document.getElementById(
 "finishDialog"
-)
-.close();
+);
+
+if(dialog.open){
+
+dialog.close();
+
+}
 
 finishedTimerIndex=-1;
 
 }
 
+
 function addExtraTime(minutes){
 
 if(
-finishedTimerIndex<0
+finishedTimerIndex < 0
 )return;
 
 const slot=
@@ -1077,10 +1089,20 @@ slots[
 finishedTimerIndex
 ];
 
+clearInterval(
+intervals[
+finishedTimerIndex
+]
+);
+
+delete intervals[
+finishedTimerIndex
+];
+
 slot.finished=false;
 
-slot.remaining=
-minutes*60;
+slot.remaining +=
+minutes * 60;
 
 slot.running=false;
 
@@ -1091,6 +1113,7 @@ render();
 closeFinishedDialog();
 
 }
+
 
 function openEditor(index){
 
