@@ -13,7 +13,7 @@ initial-scale=1,
 maximum-scale=1,
 user-scalable=no">
 
-<title>QUAD TIMER v5.1</title>
+<title>QUAD TIMER v6.2</title>
 
 <style>
 
@@ -21,8 +21,7 @@ user-scalable=no">
 
 --bg:#111;
 --panel:#1d1d1d;
---text:#ffffff;
---sub:#777;
+--text:#fff;
 
 }
 
@@ -32,29 +31,22 @@ margin:0;
 padding:0;
 box-sizing:border-box;
 
--webkit-tap-highlight-color:
-transparent;
-
 font-family:
 
 -apple-system,
-
 BlinkMacSystemFont,
-
 sans-serif;
+
+-webkit-tap-highlight-color:
+transparent;
 
 }
 
-html,
 body{
 
 background:var(--bg);
 
 color:var(--text);
-
-}
-
-body{
 
 padding:12px;
 
@@ -76,13 +68,13 @@ margin-bottom:15px;
 
 }
 
-.title-area{
+.titleArea{
 
 display:flex;
 
 align-items:center;
 
-gap:10px;
+gap:12px;
 
 }
 
@@ -124,13 +116,13 @@ font-size:20px;
 
 #timerCount{
 
-font-size:20px;
-
-font-weight:bold;
-
 min-width:24px;
 
 text-align:center;
+
+font-size:20px;
+
+font-weight:bold;
 
 }
 
@@ -161,7 +153,7 @@ gap:12px;
 
 background:var(--panel);
 
-border-radius:20px;
+border-radius:18px;
 
 padding:12px;
 
@@ -173,33 +165,23 @@ align-items:center;
 
 }
 
-.card.single{
-
-grid-column:
-1/-1;
-
-}
-
 .svgWrap{
 
 position:relative;
 
-width:150px;
+width:140px;
 
-height:150px;
+height:140px;
 
 cursor:pointer;
 
 touch-action:manipulation;
-
-user-select:none;
 
 }
 
 svg{
 
 width:100%;
-
 height:100%;
 
 transform:
@@ -226,8 +208,7 @@ stroke-width:10;
 stroke-linecap:round;
 
 transition:
-stroke-dashoffset .4s linear,
-opacity .4s linear;
+stroke-dashoffset .4s linear;
 
 }
 
@@ -255,29 +236,53 @@ font-size:24px;
 
 font-weight:bold;
 
-color:white;
-
-line-height:1;
+color:#fff;
 
 }
 
 .status{
 
-font-size:24px;
+font-size:22px;
 
-margin-top:6px;
+margin-top:4px;
+
+}
+
+.nameRow{
+
+margin-top:10px;
+
+display:flex;
+
+align-items:center;
+
+gap:6px;
 
 }
 
 .name{
 
-margin-top:10px;
-
-text-align:center;
-
 font-size:15px;
 
 font-weight:bold;
+
+}
+
+.resetBtn{
+
+width:22px;
+
+height:22px;
+
+font-size:14px;
+
+border:none;
+
+border-radius:50%;
+
+background:#333;
+
+color:white;
 
 }
 
@@ -296,26 +301,27 @@ padding:20px;
 
 }
 
+dialog button{
+
+padding:10px 14px;
+
+margin:4px;
+
+}
+
 dialog input{
 
 width:100%;
 
-padding:12px;
+padding:10px;
 
 margin-bottom:10px;
 
 }
 
-dialog button{
-
-padding:10px 14px;
-
-margin-right:6px;
-
-}
-
-@media
-(orientation:landscape){
+@media(
+orientation:landscape
+){
 
 #grid{
 
@@ -334,7 +340,7 @@ repeat(3,1fr);
 
 <div class="header">
 
-<div class="title-area">
+<div class="titleArea">
 
 <div class="title">
 
@@ -369,7 +375,6 @@ class="menuBtn">
 </button>
 
 </div>
-
 <div id="grid"></div>
 
 <dialog id="editDialog">
@@ -378,7 +383,7 @@ class="menuBtn">
 
 <input
 id="editName"
-placeholder="名前">
+placeholder="タイマー名">
 
 <input
 id="editMinutes"
@@ -435,6 +440,7 @@ ALL STOP
 </button>
 
 </dialog>
+
 <dialog id="finishDialog">
 
 <h3 id="finishTitle">
@@ -445,27 +451,24 @@ ALL STOP
 時間になりました
 </p>
 
-<div style="display:flex;gap:10px;flex-wrap:wrap;">
-
 <button id="finishStopBtn">
-停止
+閉じる
 </button>
-
-
-</div>
 
 </dialog>
 
 <script>
 
 const STORAGE_KEY =
-"quadTimerV51";
+"quadTimerV62";
 
 let timerCount = 4;
 
 let slots = [];
 
 let currentEdit = -1;
+
+let finishedTimerIndex = -1;
 
 const intervals = {};
 
@@ -484,10 +487,10 @@ const colors = [
 
 function createDefaultSlot(index){
 
-return {
+return{
 
 name:
-"タイマー" +
+"タイマー"+
 (index+1),
 
 minutes:5,
@@ -529,7 +532,7 @@ slots
 
 function loadData(){
 
-const saved =
+const saved=
 
 localStorage.getItem(
 STORAGE_KEY
@@ -539,14 +542,19 @@ if(saved){
 
 try{
 
-const data =
-
+const data=
 JSON.parse(saved);
 
-timerCount =
-data.timerCount || 4;
+timerCount=
+Math.max(
+1,
+Math.min(
+8,
+data.timerCount || 4
+)
+);
 
-slots =
+slots=
 data.slots || [];
 
 }catch{
@@ -573,28 +581,30 @@ slots.length
 }
 
 while(
-slots.lenght >
-timeCount
+slots.length >
+timerCount
 ){
 
 slots.pop();
 
 }
 
+}
+
 function formatTime(sec){
 
-sec = Math.max(
+sec=Math.max(
 0,
 Math.floor(sec)
 );
 
-const min =
+const min=
 Math.floor(
-sec / 60
+sec/60
 );
 
-const s =
-sec % 60;
+const s=
+sec%60;
 
 return (
 String(min)
@@ -610,18 +620,17 @@ String(s)
 
 function getProgress(slot){
 
-const total =
-
-slot.minutes *
-60;
+const total=
+slot.minutes*60;
 
 if(total<=0)
 return 0;
 
-return 1 -
+return 1-
 
 (
-slot.remaining /
+slot.remaining
+/
 total
 );
 
@@ -629,60 +638,72 @@ total
 
 function render(){
 
-const grid =
+document
+.getElementById(
+"timerCount"
+)
+.textContent=
+timerCount;
 
-document.getElementById(
+const grid=
+
+document
+.getElementById(
 "grid"
 );
 
-document.getElementById(
-"timerCount"
-).textContent =
-timerCount;
-
-grid.innerHTML = "";
+grid.innerHTML="";
 
 slots.forEach(
 
 (slot,index)=>{
 
-const progress =
+const progress=
 getProgress(slot);
 
-const radius = 50;
+const radius=50;
 
-const circumference =
+const circumference=
 
-2 *
-Math.PI *
+2*
+Math.PI*
 radius;
 
-const offset =
+const offset=
 
-circumference -
+circumference-
 
 (
-progress *
+progress*
 circumference
 );
+
 const card =
-document.createElement("div");
+document.createElement(
+"div"
+);
 
-card.className="card";
+card.className =
+"card";
 
-const statusIcon=
+const statusIcon =
+
 slot.finished
+
 ? "✓"
+
 : slot.running
+
 ? "▶"
+
 : "⏸";
 
-const timeText=
+const timeText =
 formatTime(
 slot.remaining
 );
 
-card.innerHTML=`
+card.innerHTML = `
 
 <div
 class="svgWrap"
@@ -703,11 +724,13 @@ class="progress-ring"
 cx="60"
 cy="60"
 r="50"
+
 style="
 stroke:${slot.color};
 stroke-dasharray:${circumference};
 stroke-dashoffset:${offset};
 ">
+
 </circle>
 
 </svg>
@@ -715,29 +738,31 @@ stroke-dashoffset:${offset};
 <div class="center">
 
 <div class="time">
+
 ${timeText}
+
 </div>
 
 <div class="status">
+
 ${statusIcon}
-</div>
 
 </div>
 
 </div>
+
+</div>
+
+<div class="nameRow">
 
 <div class="name">
 
 ${slot.name}
 
+</div>
+
 <button
 class="resetBtn"
-style="
-font-size:18px;
-margin-left:8px;
-padding:4px 8px;
-"
-
 data-reset="${index}">
 
 ↺
@@ -748,7 +773,9 @@ data-reset="${index}">
 
 `;
 
-grid.appendChild(card);
+grid.appendChild(
+card
+);
 
 });
 
@@ -759,19 +786,25 @@ attachEvents();
 function attachEvents(){
 
 document
-.querySelectorAll(".svgWrap")
+.querySelectorAll(
+".svgWrap"
+)
 .forEach(el=>{
 
-const index=
+const index =
+
 Number(
 el.dataset.index
 );
 
+let longPress =
+false;
+
 let pressTimer;
-let longPress=false;
 
 el.addEventListener(
 "touchstart",
+
 ()=>{
 
 longPress=false;
@@ -781,7 +814,9 @@ setTimeout(()=>{
 
 longPress=true;
 
-openEditor(index);
+openEditor(
+index
+);
 
 },700);
 
@@ -791,6 +826,7 @@ openEditor(index);
 
 el.addEventListener(
 "touchend",
+
 ()=>{
 
 clearTimeout(
@@ -815,17 +851,20 @@ document
 .forEach(btn=>{
 
 const index=
+
 Number(
 btn.dataset.reset
 );
 
 btn.addEventListener(
 "click",
+
 e=>{
 
 e.stopPropagation();
 
 const ok=
+
 confirm(
 "リセットしますか？"
 );
@@ -885,6 +924,7 @@ return;
 slot.running=true;
 
 intervals[index]=
+
 setInterval(()=>{
 
 slot.remaining--;
@@ -966,15 +1006,13 @@ render();
 
 }
 
-let finishedTimerIndex=-1;
-
 function playBell(){
 
 try{
 
 const ctx=
-new (
-window.AudioContext ||
+new(
+window.AudioContext||
 window.webkitAudioContext
 )();
 
@@ -994,7 +1032,7 @@ osc.type="sine";
 
 osc.frequency.value=880;
 
-gain.gain.value=0.1;
+gain.gain.value=0.08;
 
 osc.start();
 
@@ -1029,8 +1067,6 @@ navigator.vibrate(
 [
 300,
 200,
-300,
-200,
 300
 ]
 );
@@ -1045,7 +1081,7 @@ document
 )
 .textContent=
 
-slot.name +
+slot.name+
 " 完了";
 
 document
@@ -1058,8 +1094,10 @@ document
 
 function closeFinishedDialog(){
 
-const dialog =
-document.getElementById(
+const dialog=
+
+document
+.getElementById(
 "finishDialog"
 );
 
@@ -1072,44 +1110,6 @@ dialog.close();
 finishedTimerIndex=-1;
 
 }
-
-
-function addExtraTime(minutes){
-
-if(
-finishedTimerIndex < 0
-)return;
-
-const slot=
-slots[
-finishedTimerIndex
-];
-
-clearInterval(
-intervals[
-finishedTimerIndex
-]
-);
-
-delete intervals[
-finishedTimerIndex
-];
-
-slot.finished=false;
-
-slot.remaining +=
-minutes * 60;
-
-slot.running=false;
-
-saveData();
-
-render();
-
-closeFinishedDialog();
-
-}
-
 
 function openEditor(index){
 
@@ -1189,12 +1189,19 @@ document
 )
 .value;
 
-slot.remaining=
-slot.minutes*60;
-
 slot.running=false;
 
 slot.finished=false;
+
+slot.remaining=
+slot.minutes*60;
+
+clearInterval(
+intervals[currentEdit]
+);
+
+delete
+intervals[currentEdit];
 
 saveData();
 
@@ -1234,6 +1241,16 @@ return;
 
 timerCount--;
 
+const idx=
+slots.length-1;
+
+clearInterval(
+intervals[idx]
+);
+
+delete
+intervals[idx];
+
 slots.pop();
 
 saveData();
@@ -1253,7 +1270,9 @@ if(
 !slot.finished
 ){
 
-startTimer(index);
+startTimer(
+index
+);
 
 }
 
@@ -1269,7 +1288,9 @@ slots.forEach(
 
 (slot,index)=>{
 
-stopTimer(index);
+stopTimer(
+index
+);
 
 }
 
@@ -1280,7 +1301,7 @@ stopTimer(index);
 function showPresetMenu(){
 
 alert(
-"プリセット機能はVer6.2予定"
+"プリセット機能はVer6.3予定"
 );
 
 }
@@ -1339,6 +1360,33 @@ document
 
 document
 .getElementById(
+"allStartBtn"
+)
+.addEventListener(
+"click",
+allStart
+);
+
+document
+.getElementById(
+"allStopBtn"
+)
+.addEventListener(
+"click",
+allStop
+);
+
+document
+.getElementById(
+"presetBtn"
+)
+.addEventListener(
+"click",
+showPresetMenu
+);
+
+document
+.getElementById(
 "saveEditBtn"
 )
 .addEventListener(
@@ -1370,24 +1418,6 @@ document
 .addEventListener(
 "click",
 closeFinishedDialog
-);
-
-document
-.getElementById(
-"plus1Btn"
-)
-.addEventListener(
-"click",
-()=>addExtraTime(1)
-);
-
-document
-.getElementById(
-"plus5Btn"
-)
-.addEventListener(
-"click",
-()=>addExtraTime(5)
 );
 
 loadData();
