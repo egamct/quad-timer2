@@ -572,6 +572,13 @@ slots.length
 
 }
 
+while(
+slots.lenght >
+timeCount
+){
+
+slots.pop();
+
 }
 
 function formatTime(sec){
@@ -662,10 +669,6 @@ const card =
 document.createElement("div");
 
 card.className="card";
-
-if(timerCount===1){
-card.classList.add("single");
-}
 
 const statusIcon=
 slot.finished
