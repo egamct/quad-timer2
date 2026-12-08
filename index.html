@@ -678,32 +678,30 @@ progress*
 circumference
 );
 
-const card =
+
+const card=
 document.createElement(
 "div"
 );
 
-card.className =
-"card";
+card.className="card";
 
-const statusIcon =
+const statusIcon=
 
 slot.finished
-
 ? "✓"
 
 : slot.running
-
 ? "▶"
 
 : "⏸";
 
-const timeText =
+const timeText=
 formatTime(
 slot.remaining
 );
 
-card.innerHTML = `
+card.innerHTML=`
 
 <div
 class="svgWrap"
@@ -789,22 +787,21 @@ document
 .querySelectorAll(
 ".svgWrap"
 )
+
 .forEach(el=>{
 
-const index =
-
+const index=
 Number(
 el.dataset.index
 );
 
-let longPress =
+let longPress=
 false;
 
 let pressTimer;
 
 el.addEventListener(
 "touchstart",
-
 ()=>{
 
 longPress=false;
@@ -826,7 +823,6 @@ index
 
 el.addEventListener(
 "touchend",
-
 ()=>{
 
 clearTimeout(
@@ -848,28 +844,25 @@ document
 .querySelectorAll(
 ".resetBtn"
 )
+
 .forEach(btn=>{
 
 const index=
-
 Number(
 btn.dataset.reset
 );
 
 btn.addEventListener(
 "click",
-
 e=>{
 
 e.stopPropagation();
 
-const ok=
-
+if(
 confirm(
 "リセットしますか？"
-);
-
-if(ok){
+)
+){
 
 resetTimer(
 index
@@ -923,11 +916,42 @@ return;
 
 slot.running=true;
 
+/* endTime方式 */
+
+slot.endTime=
+
+Date.now()
+
++
+
+(
+slot.remaining
+*
+1000
+);
+
 intervals[index]=
 
 setInterval(()=>{
 
-slot.remaining--;
+slot.remaining=
+
+Math.max(
+
+0,
+
+Math.floor(
+
+(
+slot.endTime
+-
+Date.now()
+)
+/1000
+
+)
+
+);
 
 if(
 slot.remaining<=0
@@ -1000,11 +1024,60 @@ slot.finished=false;
 slot.remaining=
 slot.minutes*60;
 
+slot.endTime=null;
+
 saveData();
 
 render();
 
 }
+
+/* 復帰時補正 */
+
+window.addEventListener(
+
+"focus",
+
+()=>{
+
+slots.forEach(
+
+slot=>{
+
+if(
+slot.running &&
+slot.endTime
+){
+
+slot.remaining=
+
+Math.max(
+
+0,
+
+Math.floor(
+
+(
+slot.endTime
+-
+Date.now()
+)/1000
+
+)
+
+);
+
+}
+
+}
+
+);
+
+render();
+
+}
+
+);
 
 function playBell(){
 
