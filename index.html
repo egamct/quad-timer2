@@ -1373,111 +1373,66 @@ index
 
 function showPresetMenu(){
 
-const action = prompt(
+const choice = prompt(
 
 "プリセット\n\n" +
 
-"1 = プリセット1\n" +
+"1 = 仕事\n" +
 
-"2 = プリセット2\n" +
+"2 = 健康\n" +
 
-"3 = プリセット3\n" +
+"3 = お気に入り保存\n" +
 
-"4 = プリセット4"
-
-);
-
-if(
-!["1","2","3","4"]
-.includes(action)
-)return;
-
-const slotId=
-"preset"+action;
-
-const mode = prompt(
-
-"保存なら S\n" +
-
-"読込なら L"
+"4 = お気に入り読込"
 
 );
 
-if(
-mode==="S" ||
-mode==="s"
-){
+if(choice==="1"){
 
-const name = prompt(
-"プリセット名"
-);
+slots=[
 
-localStorage.setItem(
+{
+name:"休憩",
+minutes:15,
+remaining:15*60,
+color:"#4DA3FF",
+running:false,
+finished:false
+},
 
-slotId,
+{
+name:"会議",
+minutes:60,
+remaining:60*60,
+color:"#FF9800",
+running:false,
+finished:false
+},
 
-JSON.stringify({
+{
+name:"確認",
+minutes:10,
+remaining:10*60,
+color:"#00C853",
+running:false,
+finished:false
+},
 
-name:
-name ||
-("Preset "+action),
-
-timerCount,
-
-slots
-
-})
-
-);
-
-alert(
-"保存しました"
-);
-
-return;
-
+{
+name:"退勤",
+minutes:30,
+remaining:30*60,
+color:"#BA68C8",
+running:false,
+finished:false
 }
 
-if(
-mode==="L" ||
-mode==="l"
-){
+];
 
-const saved=
-
-localStorage.getItem(
-slotId
-);
-
-if(!saved){
-
-alert(
-"未保存です"
-);
-
-return;
-
-}
-
-const data=
-JSON.parse(saved);
-
-timerCount=
-data.timerCount;
-
-slots=
-data.slots;
+timerCount=4;
 
 saveData();
-
 render();
-
-alert(
-"読込: " +
-data.name
-);
-
-}
 
 }
 
