@@ -1373,11 +1373,167 @@ index
 
 function showPresetMenu(){
 
+const choice = prompt(
+
+"プリセット\n\n" +
+
+"1 = 仕事\n" +
+
+"2 = 健康\n" +
+
+"3 = お気に入り保存\n" +
+
+"4 = お気に入り読込"
+
+);
+
+if(choice==="1"){
+
+slots=[
+
+{
+name:"休憩",
+minutes:15,
+remaining:15*60,
+color:"#4DA3FF",
+running:false,
+finished:false
+},
+
+{
+name:"会議",
+minutes:60,
+remaining:60*60,
+color:"#FF9800",
+running:false,
+finished:false
+},
+
+{
+name:"確認",
+minutes:10,
+remaining:10*60,
+color:"#00C853",
+running:false,
+finished:false
+},
+
+{
+name:"退勤",
+minutes:30,
+remaining:30*60,
+color:"#BA68C8",
+running:false,
+finished:false
+}
+
+];
+
+timerCount=4;
+
+saveData();
+render();
+
+}
+
+else if(choice==="2"){
+
+slots=[
+
+{
+name:"水分補給",
+minutes:60,
+remaining:60*60,
+color:"#00BCD4",
+running:false,
+finished:false
+},
+
+{
+name:"散歩",
+minutes:30,
+remaining:30*60,
+color:"#00C853",
+running:false,
+finished:false
+},
+
+{
+name:"ストレッチ",
+minutes:15,
+remaining:15*60,
+color:"#FFD600",
+running:false,
+finished:false
+},
+
+{
+name:"薬",
+minutes:240,
+remaining:240*60,
+color:"#FF4081",
+running:false,
+finished:false
+}
+
+];
+
+timerCount=4;
+
+saveData();
+render();
+
+}
+
+else if(choice==="3"){
+
+localStorage.setItem(
+"quadTimerFavorite",
+JSON.stringify({
+timerCount,
+slots
+})
+);
+
 alert(
-"プリセット機能はVer6.3予定"
+"お気に入りを保存しました"
 );
 
 }
+
+else if(choice==="4"){
+
+const fav=
+localStorage.getItem(
+"quadTimerFavorite"
+);
+
+if(!fav){
+
+alert(
+"お気に入りがありません"
+);
+
+return;
+
+}
+
+const data=
+JSON.parse(fav);
+
+timerCount=
+data.timerCount;
+
+slots=
+data.slots;
+
+saveData();
+render();
+
+}
+
+}
+
 
 document
 .getElementById(
