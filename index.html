@@ -450,78 +450,6 @@ ALL STOP
 <p>
 時間になりました
 </p>
-<dialog id="presetDialog">
-
-<h3>
-プリセット
-</h3>
-
-<div>
-
-<div>
-<input
-id="presetName1"
-placeholder="プリセット1">
-<button id="savePreset1">
-保存
-</button>
-<button id="loadPreset1">
-読込
-</button>
-</div>
-
-<br>
-
-<div>
-<input
-id="presetName2"
-placeholder="プリセット2">
-<button id="savePreset2">
-保存
-</button>
-<button id="loadPreset2">
-読込
-</button>
-</div>
-
-<br>
-
-<div>
-<input
-id="presetName3"
-placeholder="プリセット3">
-<button id="savePreset3">
-保存
-</button>
-<button id="loadPreset3">
-読込
-</button>
-</div>
-
-<br>
-
-<div>
-<input
-id="presetName4"
-placeholder="プリセット4">
-<button id="savePreset4">
-保存
-</button>
-<button id="loadPreset4">
-読込
-</button>
-</div>
-
-<br>
-
-<button
-id="closePresetBtn">
-閉じる
-</button>
-
-</div>
-
-</dialog>
 
 <button id="finishStopBtn">
 閉じる
@@ -1443,31 +1371,56 @@ index
 
 }
 
-function savePreset(id){
+function showPresetMenu(){
 
-const name =
+const action = prompt(
 
-document
-.getElementById(
-"presetName"+id
-)
-.value
-.trim();
+"プリセット\n\n" +
 
-if(name===""){
-alert(
-"名前を入力してください"
+"1 = プリセット1\n" +
+
+"2 = プリセット2\n" +
+
+"3 = プリセット3\n" +
+
+"4 = プリセット4"
+
 );
-return;
-}
+
+if(
+!["1","2","3","4"]
+.includes(action)
+)return;
+
+const slotId=
+"preset"+action;
+
+const mode = prompt(
+
+"保存なら S\n" +
+
+"読込なら L"
+
+);
+
+if(
+mode==="S" ||
+mode==="s"
+){
+
+const name = prompt(
+"プリセット名"
+);
 
 localStorage.setItem(
 
-"preset"+id,
+slotId,
 
 JSON.stringify({
 
-name,
+name:
+name ||
+("Preset "+action),
 
 timerCount,
 
@@ -1481,44 +1434,7 @@ alert(
 "保存しました"
 );
 
-}
-
-function loadPreset(id){
-
-const saved =
-
-localStorage.getItem(
-"preset"+id
-);
-
-if(!saved){
-
-alert(
-"保存されていません"
-);
-
 return;
-}
-
-const data=
-JSON.parse(saved);
-
-timerCount=
-data.timerCount;
-
-slots=
-data.slots;
-
-document
-.getElementById(
-"presetName"+id
-)
-.value =
-data.name;
-
-saveData();
-
-render();
 
 }
 
@@ -1689,15 +1605,7 @@ document
 )
 .addEventListener(
 "click",
-()=>{
-
-document
-.getElementById(
-"presetDialog"
-)
-.showModal();
-
-}
+showPresetMenu
 );
 
 document
@@ -1733,45 +1641,6 @@ document
 .addEventListener(
 "click",
 closeFinishedDialog
-);
-
-for(let i=1;i<=4;i++){
-
-document
-.getElementById(
-"savePreset"+i
-)
-.addEventListener(
-"click",
-()=>savePreset(i)
-);
-
-document
-.getElementById(
-"loadPreset"+i
-)
-.addEventListener(
-"click",
-()=>loadPreset(i)
-);
-
-}
-
-document
-.getElementById(
-"closePresetBtn"
-)
-.addEventListener(
-"click",
-()=>{
-
-document
-.getElementById(
-"presetDialog"
-)
-.close();
-
-}
 );
 
 loadData();
