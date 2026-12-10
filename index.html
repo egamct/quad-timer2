@@ -450,67 +450,6 @@ ALL STOP
 <p>
 時間になりました
 </p>
-
-<button id="finishStopBtn">
-閉じる
-</button>
-
-</dialog>
-
-<script>
-
-const STORAGE_KEY =
-"quadTimerV62";
-
-let timerCount = 4;
-
-let slots = [];
-
-let currentEdit = -1;
-
-let finishedTimerIndex = -1;
-
-const intervals = {};
-
-const colors = [
-
-"#4DA3FF",
-"#FF9800",
-"#BA68C8",
-"#00C853",
-"#FF4081",
-"#00BCD4",
-"#FFD600",
-"#FFFFFF"
-
-];
-
-function createDefaultSlot(index){
-
-return{
-
-name:
-"タイマー"+
-(index+1),
-
-minutes:5,
-
-remaining:
-5*60,
-
-color:
-colors[
-index %
-colors.length
-],
-
-running:false,
-
-finished:false
-
-};
-
-}
 <dialog id="presetDialog">
 
 <h3>
@@ -583,6 +522,67 @@ id="closePresetBtn">
 </div>
 
 </dialog>
+
+<button id="finishStopBtn">
+閉じる
+</button>
+
+</dialog>
+
+<script>
+
+const STORAGE_KEY =
+"quadTimerV62";
+
+let timerCount = 4;
+
+let slots = [];
+
+let currentEdit = -1;
+
+let finishedTimerIndex = -1;
+
+const intervals = {};
+
+const colors = [
+
+"#4DA3FF",
+"#FF9800",
+"#BA68C8",
+"#00C853",
+"#FF4081",
+"#00BCD4",
+"#FFD600",
+"#FFFFFF"
+
+];
+
+function createDefaultSlot(index){
+
+return{
+
+name:
+"タイマー"+
+(index+1),
+
+minutes:5,
+
+remaining:
+5*60,
+
+color:
+colors[
+index %
+colors.length
+],
+
+running:false,
+
+finished:false
+
+};
+
+}
 
 function saveData(){
 
@@ -1724,6 +1724,16 @@ document
 .close();
 
 }
+);
+
+document
+.getElementById(
+"finishStopBtn"
+)
+.addEventListener(
+"click",
+closeFinishedDialog
+);
 for(
 let i=1;
 i<=4;
@@ -1767,16 +1777,6 @@ document
 }
 );
 
-);
-
-document
-.getElementById(
-"finishStopBtn"
-)
-.addEventListener(
-"click",
-closeFinishedDialog
-);
 
 loadData();
 
