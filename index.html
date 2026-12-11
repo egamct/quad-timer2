@@ -457,6 +457,79 @@ ALL STOP
 
 </dialog>
 
+<dialog id="presetDialog">
+
+<h3>
+プリセット
+</h3>
+
+<div>
+
+<div>
+<input
+id="presetName1"
+placeholder="プリセット1">
+<button id="savePreset1">
+保存
+</button>
+<button id="loadPreset1">
+読込
+</button>
+</div>
+
+<br>
+
+<div>
+<input
+id="presetName2"
+placeholder="プリセット2">
+<button id="savePreset2">
+保存
+</button>
+<button id="loadPreset2">
+読込
+</button>
+</div>
+
+<br>
+
+<div>
+<input
+id="presetName3"
+placeholder="プリセット3">
+<button id="savePreset3">
+保存
+</button>
+<button id="loadPreset3">
+読込
+</button>
+</div>
+
+<br>
+
+<div>
+<input
+id="presetName4"
+placeholder="プリセット4">
+<button id="savePreset4">
+保存
+</button>
+<button id="loadPreset4">
+読込
+</button>
+</div>
+
+<br>
+
+<button
+id="closePresetBtn">
+閉じる
+</button>
+
+</div>
+
+</dialog>
+
 <script>
 
 const STORAGE_KEY =
@@ -1371,56 +1444,31 @@ index
 
 }
 
-function showPresetMenu(){
+function savePreset(id){
 
-const action = prompt(
+const name =
 
-"プリセット\n\n" +
+document
+.getElementById(
+"presetName"+id
+)
+.value
+.trim();
 
-"1 = プリセット1\n" +
-
-"2 = プリセット2\n" +
-
-"3 = プリセット3\n" +
-
-"4 = プリセット4"
-
+if(name===""){
+alert(
+"名前を入力してください"
 );
-
-if(
-!["1","2","3","4"]
-.includes(action)
-)return;
-
-const slotId=
-"preset"+action;
-
-const mode = prompt(
-
-"保存なら S\n" +
-
-"読込なら L"
-
-);
-
-if(
-mode==="S" ||
-mode==="s"
-){
-
-const name = prompt(
-"プリセット名"
-);
+return;
+}
 
 localStorage.setItem(
 
-slotId,
+"preset"+id,
 
 JSON.stringify({
 
-name:
-name ||
-("Preset "+action),
+name,
 
 timerCount,
 
@@ -1434,7 +1482,44 @@ alert(
 "保存しました"
 );
 
+}
+
+function loadPreset(id){
+
+const saved =
+
+localStorage.getItem(
+"preset"+id
+);
+
+if(!saved){
+
+alert(
+"保存されていません"
+);
+
 return;
+}
+
+const data=
+JSON.parse(saved);
+
+timerCount=
+data.timerCount;
+
+slots=
+data.slots;
+
+document
+.getElementById(
+"presetName"+id
+)
+.value =
+data.name;
+
+saveData();
+
+render();
 
 }
 
