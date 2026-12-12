@@ -176,7 +176,8 @@ dialog button{
 
 dialog input[type="text"],
 dialog input[type="number"],
-dialog input[type="color"]{
+dialog input[type="color"],
+dialog select{
   width:100%;
   padding:10px;
   margin-bottom:10px;
@@ -198,6 +199,7 @@ dialog input[type="range"]{
   font-size:12px;
   color:#555;
   line-height:1.4;
+  margin-top:8px;
   margin-bottom:12px;
 }
 
@@ -286,11 +288,20 @@ dialog input[type="range"]{
 <dialog id="alertSettingsDialog">
   <h3>通知・音量設定</h3>
   <div class="settingItem">
-    <label for="bellEnabledInput">ベル音</label>
+    <label for="bellEnabledInput">ベル音（閉じるまでリピート）</label>
     <input id="bellEnabledInput" type="checkbox">
   </div>
+  <div>
+    <label for="bellTypeInput">ベル音の種類</label>
+    <select id="bellTypeInput">
+      <option value="standard">標準ベル（ピピピッ）</option>
+      <option value="chime">チャイム（ピンポーン）</option>
+      <option value="digital">デジタルアラーム（電子音）</option>
+      <option value="soft">ソフトトーン（穏やかな音）</option>
+    </select>
+  </div>
   <div class="settingItem">
-    <label for="vibrateEnabledInput">バイブレーション</label>
+    <label for="vibrateEnabledInput">バイブ（閉じるまでリピート）</label>
     <input id="vibrateEnabledInput" type="checkbox">
   </div>
   <div>
@@ -350,9 +361,12 @@ let slots = [];
 let currentEdit = -1;
 let finishedTimerIndex = -1;
 let wakeLock = null;
+let alarmRepeatTimer = null;
+let activeAudioCtx = null;
 
 let alertSettings = {
   bellEnabled: true,
+  bellType: "standard",
   vibrateEnabled: true,
   bellVolume: 50
 };
@@ -446,6 +460,7 @@ function loadData(){
       if(data.alertSettings){
         alertSettings = {
           bellEnabled: data.alertSettings.bellEnabled !== undefined ? Boolean(data.alertSettings.bellEnabled) : true,
+          bellType: data.alertSettings.bellType || "standard",
           vibrateEnabled: data.alertSettings.vibrateEnabled !== undefined ? Boolean(data.alertSettings.vibrateEnabled) : true,
           bellVolume: typeof data.alertSettings.bellVolume === "number" ? Math.min(100, Math.max(0, data.alertSettings.bellVolume)) : 50
         };
@@ -723,43 +738,87 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-async function playBell(volumePercent = alertSettings.bellVolume, force = false){
+function stopActiveBellAudio(){
+  if(activeAudioCtx){
+    activeAudioCtx.close().catch(() => {});
+    activeAudioCtx = null;
+  }
+}
+
+async function playBell(
+  volumePercent = alertSettings.bellVolume,
+  force = false,
+  bellType = alertSettings.bellType
+){
   if(!force && !alertSettings.bellEnabled) return;
 
   try{
+    stopActiveBellAudio();
+
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     const ctx = new AudioCtx();
+    activeAudioCtx = ctx;
+
     if(ctx.state === "suspended"){
       await ctx.resume();
     }
 
     const normalized = Math.min(100, Math.max(0, Number(volumePercent))) / 100;
-    const peakGain = normalized * 0.25;
-
+    const peakGain = normalized * 0.28;
     const now = ctx.currentTime;
-    const notes = [0, 0.22, 0.44];
 
-    notes.forEach(offset => {
+    let pattern = [];
+    if(bellType === "chime"){
+      pattern = [
+        { offset: 0, freq: 659.25, dur: 0.35, wave: "sine" },
+        { offset: 0.36, freq: 523.25, dur: 0.55, wave: "sine" }
+      ];
+    }else if(bellType === "digital"){
+      pattern = [
+        { offset: 0, freq: 1046.5, dur: 0.12, wave: "square" },
+        { offset: 0.16, freq: 1046.5, dur: 0.12, wave: "square" },
+        { offset: 0.32, freq: 1046.5, dur: 0.12, wave: "square" },
+        { offset: 0.48, freq: 1046.5, dur: 0.12, wave: "square" }
+      ];
+    }else if(bellType === "soft"){
+      pattern = [
+        { offset: 0, freq: 440, dur: 0.28, wave: "triangle" },
+        { offset: 0.32, freq: 554.37, dur: 0.35, wave: "triangle" }
+      ];
+    }else{
+      pattern = [
+        { offset: 0, freq: 880, dur: 0.18, wave: "sine" },
+        { offset: 0.22, freq: 880, dur: 0.18, wave: "sine" },
+        { offset: 0.44, freq: 880, dur: 0.18, wave: "sine" }
+      ];
+    }
+
+    pattern.forEach(note => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(880, now + offset);
+      osc.type = note.wave;
+      osc.frequency.setValueAtTime(note.freq, now + note.offset);
 
-      gain.gain.setValueAtTime(0.0001, now + offset);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain), now + offset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+      const adjustedGain = note.wave === "square" ? peakGain * 0.45 : peakGain;
+
+      gain.gain.setValueAtTime(0.0001, now + note.offset);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, adjustedGain), now + note.offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + note.offset + note.dur);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
 
-      osc.start(now + offset);
-      osc.stop(now + offset + 0.2);
+      osc.start(now + note.offset);
+      osc.stop(now + note.offset + note.dur + 0.02);
     });
 
     setTimeout(() => {
-      ctx.close().catch(() => {});
-    }, 900);
+      if(activeAudioCtx === ctx){
+        ctx.close().catch(() => {});
+        activeAudioCtx = null;
+      }
+    }, 1100);
   }catch(e){
     console.log("Audio error:", e);
   }
@@ -774,11 +833,35 @@ function triggerVibration(){
   }
 }
 
+function stopAlarmRepeat(){
+  if(alarmRepeatTimer){
+    clearInterval(alarmRepeatTimer);
+    alarmRepeatTimer = null;
+  }
+  stopActiveBellAudio();
+  if(navigator.vibrate){
+    try{
+      navigator.vibrate(0);
+    }catch(e){}
+  }
+}
+
+function startAlarmRepeat(){
+  stopAlarmRepeat();
+
+  const runAlertCycle = () => {
+    triggerVibration();
+    playBell(alertSettings.bellVolume, false, alertSettings.bellType);
+  };
+
+  runAlertCycle();
+  alarmRepeatTimer = setInterval(runAlertCycle, 1500);
+}
+
 function showFinishedModal(slot, index){
   finishedTimerIndex = index;
 
-  triggerVibration();
-  playBell(alertSettings.bellVolume, false);
+  startAlarmRepeat();
 
   document.getElementById("finishTitle").textContent = slot.name + " 完了";
   const dialog = document.getElementById("finishDialog");
@@ -788,6 +871,8 @@ function showFinishedModal(slot, index){
 }
 
 function closeFinishedDialog(){
+  stopAlarmRepeat();
+
   const dialog = document.getElementById("finishDialog");
   if(dialog.open){
     dialog.close();
@@ -798,6 +883,7 @@ function closeFinishedDialog(){
 function openAlertSettings(){
   const volInput = document.getElementById("bellVolumeInput");
   document.getElementById("bellEnabledInput").checked = alertSettings.bellEnabled;
+  document.getElementById("bellTypeInput").value = alertSettings.bellType;
   document.getElementById("vibrateEnabledInput").checked = alertSettings.vibrateEnabled;
   volInput.value = alertSettings.bellVolume;
   document.getElementById("bellVolumeLabel").textContent = alertSettings.bellVolume + "%";
@@ -806,6 +892,7 @@ function openAlertSettings(){
 
 function saveAlertSettings(){
   alertSettings.bellEnabled = document.getElementById("bellEnabledInput").checked;
+  alertSettings.bellType = document.getElementById("bellTypeInput").value;
   alertSettings.vibrateEnabled = document.getElementById("vibrateEnabledInput").checked;
   alertSettings.bellVolume = Number(document.getElementById("bellVolumeInput").value) || 0;
   saveData();
@@ -953,7 +1040,8 @@ document.getElementById("bellVolumeInput").addEventListener("input", e => {
 
 document.getElementById("testBellBtn").addEventListener("click", () => {
   const currentVol = Number(document.getElementById("bellVolumeInput").value) || 0;
-  playBell(currentVol, true);
+  const currentType = document.getElementById("bellTypeInput").value;
+  playBell(currentVol, true, currentType);
 });
 
 document.getElementById("saveAlertSettingsBtn").addEventListener("click", saveAlertSettings);
@@ -967,6 +1055,7 @@ document.getElementById("closeEditBtn").addEventListener("click", () => {
 });
 
 document.getElementById("finishStopBtn").addEventListener("click", closeFinishedDialog);
+document.getElementById("finishDialog").addEventListener("close", stopAlarmRepeat);
 
 for(let i = 1; i <= 4; i++){
   document.getElementById("savePreset" + i).addEventListener("click", () => savePreset(i));
