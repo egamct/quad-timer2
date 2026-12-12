@@ -1621,6 +1621,44 @@ document
 "click",
 closeFinishedDialog
 );
+for(let i=1;i<=4;i++){
+
+document
+.getElementById(
+"savePreset"+i
+)
+.addEventListener(
+"click",
+()=>savePreset(i)
+);
+
+document
+.getElementById(
+"loadPreset"+i
+)
+.addEventListener(
+"click",
+()=>loadPreset(i)
+);
+
+}
+
+document
+.getElementById(
+"closePresetBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+document
+.getElementById(
+"presetDialog"
+)
+.close();
+
+}
+);
 
 loadData();
 
