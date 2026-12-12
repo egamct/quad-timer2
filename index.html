@@ -180,6 +180,40 @@ dialog input{
   margin-bottom:10px;
 }
 
+.presetRow{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+
+.presetRow input{
+  flex:1;
+  margin-bottom:0;
+}
+
+.circleBtn{
+  width:46px;
+  height:46px;
+  padding:0;
+  margin:0;
+  border:none;
+  border-radius:50%;
+  font-size:12px;
+  font-weight:bold;
+  color:#fff;
+  flex-shrink:0;
+  cursor:pointer;
+}
+
+.saveCircleBtn{
+  background:#2e7d32;
+}
+
+.loadCircleBtn{
+  background:#1565c0;
+}
+
 @media(orientation:landscape){
   #grid{
     grid-template-columns:repeat(3,1fr);
@@ -235,30 +269,30 @@ dialog input{
 <dialog id="presetDialog">
   <h3>プリセット</h3>
   <div>
-    <div>
+    <div class="presetRow">
       <input id="presetName1" placeholder="プリセット1">
-      <button id="savePreset1">保存</button>
-      <button id="loadPreset1">読込</button>
+      <button id="savePreset1" class="circleBtn saveCircleBtn">保存</button>
+      <button id="loadPreset1" class="circleBtn loadCircleBtn">読込</button>
     </div>
-    <br>
-    <div>
+
+    <div class="presetRow">
       <input id="presetName2" placeholder="プリセット2">
-      <button id="savePreset2">保存</button>
-      <button id="loadPreset2">読込</button>
+      <button id="savePreset2" class="circleBtn saveCircleBtn">保存</button>
+      <button id="loadPreset2" class="circleBtn loadCircleBtn">読込</button>
     </div>
-    <br>
-    <div>
+
+    <div class="presetRow">
       <input id="presetName3" placeholder="プリセット3">
-      <button id="savePreset3">保存</button>
-      <button id="loadPreset3">読込</button>
+      <button id="savePreset3" class="circleBtn saveCircleBtn">保存</button>
+      <button id="loadPreset3" class="circleBtn loadCircleBtn">読込</button>
     </div>
-    <br>
-    <div>
+
+    <div class="presetRow">
       <input id="presetName4" placeholder="プリセット4">
-      <button id="savePreset4">保存</button>
-      <button id="loadPreset4">読込</button>
+      <button id="savePreset4" class="circleBtn saveCircleBtn">保存</button>
+      <button id="loadPreset4" class="circleBtn loadCircleBtn">読込</button>
     </div>
-    <br>
+
     <button id="closePresetBtn">閉じる</button>
   </div>
 </dialog>
@@ -270,6 +304,7 @@ let timerCount = 4;
 let slots = [];
 let currentEdit = -1;
 let finishedTimerIndex = -1;
+let wakeLock = null;
 
 const intervals = {};
 
@@ -283,6 +318,32 @@ const colors = [
   "#FFD600",
   "#FFFFFF"
 ];
+
+function hasAnyRunningTimer(){
+  return slots.some(slot => slot.running);
+}
+
+async function updateWakeLock(){
+  if(!("wakeLock" in navigator)) return;
+
+  try{
+    if(hasAnyRunningTimer() && document.visibilityState === "visible"){
+      if(!wakeLock){
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => {
+          wakeLock = null;
+        });
+      }
+    }else{
+      if(wakeLock){
+        await wakeLock.release();
+        wakeLock = null;
+      }
+    }
+  }catch(e){
+    console.log("WakeLock error:", e);
+  }
+}
 
 function createDefaultSlot(index){
   return {
@@ -304,6 +365,20 @@ function saveData(){
       slots
     })
   );
+}
+
+function loadPresetNames(){
+  for(let i = 1; i <= 4; i++){
+    const saved = localStorage.getItem("preset" + i);
+    if(saved){
+      try{
+        const data = JSON.parse(saved);
+        if(data && data.name){
+          document.getElementById("presetName" + i).value = data.name;
+        }
+      }catch(e){}
+    }
+  }
 }
 
 function loadData(){
@@ -362,6 +437,9 @@ function loadData(){
       startTimer(idx);
     }
   });
+
+  loadPresetNames();
+  updateWakeLock();
 }
 
 function formatTime(sec){
@@ -452,7 +530,6 @@ function attachEvents(){
       toggleTimer(index);
     });
 
-    // PCブラウザでのクリック操作にも対応
     el.addEventListener("contextmenu", e => {
       e.preventDefault();
       openEditor(index);
@@ -487,6 +564,7 @@ function toggleTimer(index){
 
   saveData();
   render();
+  updateWakeLock();
 }
 
 function startTimer(index){
@@ -512,11 +590,14 @@ function startTimer(index){
       clearInterval(intervals[index]);
       delete intervals[index];
       showFinishedModal(slot, index);
+      updateWakeLock();
     }
 
     saveData();
     render();
   }, 1000);
+
+  updateWakeLock();
 }
 
 function stopTimer(index){
@@ -529,6 +610,7 @@ function stopTimer(index){
   delete intervals[index];
   saveData();
   render();
+  updateWakeLock();
 }
 
 function resetTimer(index){
@@ -545,9 +627,12 @@ function resetTimer(index){
 
   saveData();
   render();
+  updateWakeLock();
 }
 
-window.addEventListener("focus", () => {
+function syncTimersOnResume(){
+  let newlyFinished = null;
+
   slots.forEach((slot, idx) => {
     if(slot.running && slot.endTime){
       slot.remaining = Math.max(0, Math.floor((slot.endTime - Date.now()) / 1000));
@@ -558,11 +643,25 @@ window.addEventListener("focus", () => {
         slot.endTime = null;
         clearInterval(intervals[idx]);
         delete intervals[idx];
-        showFinishedModal(slot, idx);
+        newlyFinished = { slot, idx };
       }
     }
   });
+
+  saveData();
   render();
+  updateWakeLock();
+
+  if(newlyFinished){
+    showFinishedModal(newlyFinished.slot, newlyFinished.idx);
+  }
+}
+
+window.addEventListener("focus", syncTimersOnResume);
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible"){
+    syncTimersOnResume();
+  }
 });
 
 function playBell(){
@@ -641,6 +740,7 @@ function saveEdit(){
   saveData();
   render();
   document.getElementById("editDialog").close();
+  updateWakeLock();
 }
 
 function addTimer(){
@@ -660,6 +760,7 @@ function removeTimer(){
   slots.pop();
   saveData();
   render();
+  updateWakeLock();
 }
 
 function allStart(){
@@ -722,6 +823,7 @@ function loadPreset(id){
 
   saveData();
   render();
+  updateWakeLock();
 }
 
 document.getElementById("plusBtn").addEventListener("click", addTimer);
