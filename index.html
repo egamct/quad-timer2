@@ -174,10 +174,31 @@ dialog button{
   margin:4px;
 }
 
-dialog input{
+dialog input[type="text"],
+dialog input[type="number"],
+dialog input[type="color"]{
   width:100%;
   padding:10px;
   margin-bottom:10px;
+}
+
+dialog input[type="range"]{
+  width:100%;
+  margin:8px 0 12px;
+}
+
+.settingItem{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:12px 0;
+}
+
+.settingNote{
+  font-size:12px;
+  color:#555;
+  line-height:1.4;
+  margin-bottom:12px;
 }
 
 .presetRow{
@@ -240,7 +261,7 @@ dialog input{
 
 <dialog id="editDialog">
   <h3>タイマー編集</h3>
-  <input id="editName" placeholder="タイマー名">
+  <input id="editName" type="text" placeholder="タイマー名">
   <input id="editMinutes" type="number" min="1" placeholder="時間（分）">
   <label>リングカラー</label>
   <input id="editColor" type="color">
@@ -257,7 +278,31 @@ dialog input{
   <br><br>
   <button id="presetBtn">プリセット</button>
   <br><br>
+  <button id="alertSettingsBtn">通知・音量設定</button>
+  <br><br>
   <button id="closeMenuBtn">閉じる</button>
+</dialog>
+
+<dialog id="alertSettingsDialog">
+  <h3>通知・音量設定</h3>
+  <div class="settingItem">
+    <label for="bellEnabledInput">ベル音</label>
+    <input id="bellEnabledInput" type="checkbox">
+  </div>
+  <div class="settingItem">
+    <label for="vibrateEnabledInput">バイブレーション</label>
+    <input id="vibrateEnabledInput" type="checkbox">
+  </div>
+  <div>
+    <label for="bellVolumeInput">ベル音量: <span id="bellVolumeLabel">50%</span></label>
+    <input id="bellVolumeInput" type="range" min="0" max="100" step="5">
+  </div>
+  <button id="testBellBtn">音を鳴らして確認</button>
+  <p class="settingNote">
+    ※iPhoneはSafariの仕様上、ブラウザからのバイブ振動には非対応です。また、本体の音量やサイレントスイッチの状態も音に影響します。
+  </p>
+  <button id="saveAlertSettingsBtn">保存</button>
+  <button id="closeAlertSettingsBtn">閉じる</button>
 </dialog>
 
 <dialog id="finishDialog">
@@ -270,25 +315,25 @@ dialog input{
   <h3>プリセット</h3>
   <div>
     <div class="presetRow">
-      <input id="presetName1" placeholder="プリセット1">
+      <input id="presetName1" type="text" placeholder="プリセット1">
       <button id="savePreset1" class="circleBtn saveCircleBtn">保存</button>
       <button id="loadPreset1" class="circleBtn loadCircleBtn">読込</button>
     </div>
 
     <div class="presetRow">
-      <input id="presetName2" placeholder="プリセット2">
+      <input id="presetName2" type="text" placeholder="プリセット2">
       <button id="savePreset2" class="circleBtn saveCircleBtn">保存</button>
       <button id="loadPreset2" class="circleBtn loadCircleBtn">読込</button>
     </div>
 
     <div class="presetRow">
-      <input id="presetName3" placeholder="プリセット3">
+      <input id="presetName3" type="text" placeholder="プリセット3">
       <button id="savePreset3" class="circleBtn saveCircleBtn">保存</button>
       <button id="loadPreset3" class="circleBtn loadCircleBtn">読込</button>
     </div>
 
     <div class="presetRow">
-      <input id="presetName4" placeholder="プリセット4">
+      <input id="presetName4" type="text" placeholder="プリセット4">
       <button id="savePreset4" class="circleBtn saveCircleBtn">保存</button>
       <button id="loadPreset4" class="circleBtn loadCircleBtn">読込</button>
     </div>
@@ -305,6 +350,12 @@ let slots = [];
 let currentEdit = -1;
 let finishedTimerIndex = -1;
 let wakeLock = null;
+
+let alertSettings = {
+  bellEnabled: true,
+  vibrateEnabled: true,
+  bellVolume: 50
+};
 
 const intervals = {};
 
@@ -362,7 +413,8 @@ function saveData(){
     STORAGE_KEY,
     JSON.stringify({
       timerCount,
-      slots
+      slots,
+      alertSettings
     })
   );
 }
@@ -390,6 +442,13 @@ function loadData(){
       const data = JSON.parse(saved);
       if(typeof data.timerCount === "number"){
         timerCount = Math.min(8, Math.max(1, data.timerCount));
+      }
+      if(data.alertSettings){
+        alertSettings = {
+          bellEnabled: data.alertSettings.bellEnabled !== undefined ? Boolean(data.alertSettings.bellEnabled) : true,
+          vibrateEnabled: data.alertSettings.vibrateEnabled !== undefined ? Boolean(data.alertSettings.vibrateEnabled) : true,
+          bellVolume: typeof data.alertSettings.bellVolume === "number" ? Math.min(100, Math.max(0, data.alertSettings.bellVolume)) : 50
+        };
       }
       if(Array.isArray(data.slots)){
         slots = data.slots.slice(0, timerCount).map((s, idx) => {
@@ -664,37 +723,62 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 
-function playBell(){
+async function playBell(volumePercent = alertSettings.bellVolume, force = false){
+  if(!force && !alertSettings.bellEnabled) return;
+
   try{
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioCtx();
+    if(ctx.state === "suspended"){
+      await ctx.resume();
+    }
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
+    const normalized = Math.min(100, Math.max(0, Number(volumePercent))) / 100;
+    const peakGain = normalized * 0.25;
 
-    osc.type = "sine";
-    osc.frequency.value = 880;
-    gain.gain.value = 0.08;
+    const now = ctx.currentTime;
+    const notes = [0, 0.22, 0.44];
 
-    osc.start();
+    notes.forEach(offset => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(880, now + offset);
+
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, peakGain), now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.2);
+    });
+
     setTimeout(() => {
-      osc.stop();
-      ctx.close();
-    }, 300);
+      ctx.close().catch(() => {});
+    }, 900);
   }catch(e){
-    console.log(e);
+    console.log("Audio error:", e);
+  }
+}
+
+function triggerVibration(){
+  if(!alertSettings.vibrateEnabled) return;
+  if(navigator.vibrate){
+    try{
+      navigator.vibrate([300, 200, 300]);
+    }catch(e){}
   }
 }
 
 function showFinishedModal(slot, index){
   finishedTimerIndex = index;
 
-  if(navigator.vibrate){
-    navigator.vibrate([300, 200, 300]);
-  }
-
-  playBell();
+  triggerVibration();
+  playBell(alertSettings.bellVolume, false);
 
   document.getElementById("finishTitle").textContent = slot.name + " 完了";
   const dialog = document.getElementById("finishDialog");
@@ -709,6 +793,23 @@ function closeFinishedDialog(){
     dialog.close();
   }
   finishedTimerIndex = -1;
+}
+
+function openAlertSettings(){
+  const volInput = document.getElementById("bellVolumeInput");
+  document.getElementById("bellEnabledInput").checked = alertSettings.bellEnabled;
+  document.getElementById("vibrateEnabledInput").checked = alertSettings.vibrateEnabled;
+  volInput.value = alertSettings.bellVolume;
+  document.getElementById("bellVolumeLabel").textContent = alertSettings.bellVolume + "%";
+  document.getElementById("alertSettingsDialog").showModal();
+}
+
+function saveAlertSettings(){
+  alertSettings.bellEnabled = document.getElementById("bellEnabledInput").checked;
+  alertSettings.vibrateEnabled = document.getElementById("vibrateEnabledInput").checked;
+  alertSettings.bellVolume = Number(document.getElementById("bellVolumeInput").value) || 0;
+  saveData();
+  document.getElementById("alertSettingsDialog").close();
 }
 
 function openEditor(index){
@@ -842,6 +943,22 @@ document.getElementById("allStopBtn").addEventListener("click", allStop);
 
 document.getElementById("presetBtn").addEventListener("click", () => {
   document.getElementById("presetDialog").showModal();
+});
+
+document.getElementById("alertSettingsBtn").addEventListener("click", openAlertSettings);
+
+document.getElementById("bellVolumeInput").addEventListener("input", e => {
+  document.getElementById("bellVolumeLabel").textContent = e.target.value + "%";
+});
+
+document.getElementById("testBellBtn").addEventListener("click", () => {
+  const currentVol = Number(document.getElementById("bellVolumeInput").value) || 0;
+  playBell(currentVol, true);
+});
+
+document.getElementById("saveAlertSettingsBtn").addEventListener("click", saveAlertSettings);
+document.getElementById("closeAlertSettingsBtn").addEventListener("click", () => {
+  document.getElementById("alertSettingsDialog").close();
 });
 
 document.getElementById("saveEditBtn").addEventListener("click", saveEdit);
