@@ -310,7 +310,7 @@ dialog input[type="range"]{
   </div>
   <button id="testBellBtn">音を鳴らして確認</button>
   <p class="settingNote">
-    ※iPhoneはSafariの仕様上、ブラウザからのバイブ振動には非対応です。また、本体の音量やサイレントスイッチの状態も音に影響します。
+    ※iPhoneはSafariの仕様上、ブラウザからのバイブ振動には非対応です。また、本体のサイレントスイッチ（消音）がONだと音が鳴らない場合があります。
   </p>
   <button id="saveAlertSettingsBtn">保存</button>
   <button id="closeAlertSettingsBtn">閉じる</button>
@@ -362,7 +362,7 @@ let currentEdit = -1;
 let finishedTimerIndex = -1;
 let wakeLock = null;
 let alarmRepeatTimer = null;
-let activeAudioCtx = null;
+let sharedAudioCtx = null;
 
 let alertSettings = {
   bellEnabled: true,
@@ -383,6 +383,35 @@ const colors = [
   "#FFD600",
   "#FFFFFF"
 ];
+
+function getAudioContext(){
+  if(!sharedAudioCtx || sharedAudioCtx.state === "closed"){
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(AudioCtx){
+      sharedAudioCtx = new AudioCtx();
+    }
+  }
+  return sharedAudioCtx;
+}
+
+async function unlockAudio(){
+  try{
+    const ctx = getAudioContext();
+    if(!ctx) return;
+    if(ctx.state === "suspended"){
+      await ctx.resume();
+    }
+    // 無音の極短バッファを流してiOS Safariのオーディオ出力を確実に有効化
+    const buffer = ctx.createBuffer(1, 1, 22050);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ctx.destination);
+    src.start(0);
+  }catch(e){}
+}
+
+document.addEventListener("pointerdown", unlockAudio, { passive: true });
+document.addEventListener("touchstart", unlockAudio, { passive: true });
 
 function hasAnyRunningTimer(){
   return slots.some(slot => slot.running);
@@ -591,6 +620,7 @@ function attachEvents(){
     let pressTimer;
 
     el.addEventListener("touchstart", () => {
+      unlockAudio();
       longPress = false;
       pressTimer = setTimeout(() => {
         longPress = true;
@@ -614,6 +644,7 @@ function attachEvents(){
     const index = Number(btn.dataset.reset);
     btn.addEventListener("click", e => {
       e.stopPropagation();
+      unlockAudio();
       if(confirm("リセットしますか？")){
         resetTimer(index);
       }
@@ -645,6 +676,8 @@ function startTimer(index){
   const slot = slots[index];
   if(!slot || slot.running) return;
 
+  unlockAudio();
+
   if(intervals[index]){
     clearInterval(intervals[index]);
     delete intervals[index];
@@ -663,8 +696,11 @@ function startTimer(index){
       slot.endTime = null;
       clearInterval(intervals[index]);
       delete intervals[index];
-      showFinishedModal(slot, index);
+      saveData();
+      render();
       updateWakeLock();
+      showFinishedModal(slot, index);
+      return;
     }
 
     saveData();
@@ -734,16 +770,10 @@ function syncTimersOnResume(){
 window.addEventListener("focus", syncTimersOnResume);
 document.addEventListener("visibilitychange", () => {
   if(document.visibilityState === "visible"){
+    unlockAudio();
     syncTimersOnResume();
   }
 });
-
-function stopActiveBellAudio(){
-  if(activeAudioCtx){
-    activeAudioCtx.close().catch(() => {});
-    activeAudioCtx = null;
-  }
-}
 
 async function playBell(
   volumePercent = alertSettings.bellVolume,
@@ -753,19 +783,16 @@ async function playBell(
   if(!force && !alertSettings.bellEnabled) return;
 
   try{
-    stopActiveBellAudio();
-
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
-    activeAudioCtx = ctx;
+    const ctx = getAudioContext();
+    if(!ctx) return;
 
     if(ctx.state === "suspended"){
       await ctx.resume();
     }
 
     const normalized = Math.min(100, Math.max(0, Number(volumePercent))) / 100;
-    const peakGain = normalized * 0.28;
-    const now = ctx.currentTime;
+    const peakGain = normalized * 0.3;
+    const now = ctx.currentTime + 0.02;
 
     let pattern = [];
     if(bellType === "chime"){
@@ -810,15 +837,8 @@ async function playBell(
       gain.connect(ctx.destination);
 
       osc.start(now + note.offset);
-      osc.stop(now + note.offset + note.dur + 0.02);
+      osc.stop(now + note.offset + note.dur + 0.03);
     });
-
-    setTimeout(() => {
-      if(activeAudioCtx === ctx){
-        ctx.close().catch(() => {});
-        activeAudioCtx = null;
-      }
-    }, 1100);
   }catch(e){
     console.log("Audio error:", e);
   }
@@ -838,7 +858,6 @@ function stopAlarmRepeat(){
     clearInterval(alarmRepeatTimer);
     alarmRepeatTimer = null;
   }
-  stopActiveBellAudio();
   if(navigator.vibrate){
     try{
       navigator.vibrate(0);
@@ -855,19 +874,19 @@ function startAlarmRepeat(){
   };
 
   runAlertCycle();
-  alarmRepeatTimer = setInterval(runAlertCycle, 1500);
+  alarmRepeatTimer = setInterval(runAlertCycle, 1600);
 }
 
 function showFinishedModal(slot, index){
   finishedTimerIndex = index;
-
-  startAlarmRepeat();
 
   document.getElementById("finishTitle").textContent = slot.name + " 完了";
   const dialog = document.getElementById("finishDialog");
   if(!dialog.open){
     dialog.showModal();
   }
+
+  startAlarmRepeat();
 }
 
 function closeFinishedDialog(){
@@ -881,6 +900,7 @@ function closeFinishedDialog(){
 }
 
 function openAlertSettings(){
+  unlockAudio();
   const volInput = document.getElementById("bellVolumeInput");
   document.getElementById("bellEnabledInput").checked = alertSettings.bellEnabled;
   document.getElementById("bellTypeInput").value = alertSettings.bellType;
@@ -952,6 +972,7 @@ function removeTimer(){
 }
 
 function allStart(){
+  unlockAudio();
   slots.forEach((slot, index) => {
     if(!slot.running && !slot.finished){
       startTimer(index);
@@ -1018,6 +1039,7 @@ document.getElementById("plusBtn").addEventListener("click", addTimer);
 document.getElementById("minusBtn").addEventListener("click", removeTimer);
 
 document.getElementById("menuBtn").addEventListener("click", () => {
+  unlockAudio();
   document.getElementById("menuDialog").showModal();
 });
 
