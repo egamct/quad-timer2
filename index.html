@@ -1,1096 +1,2826 @@
 <!DOCTYPE html>
 <html lang="ja">
-
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>QUAD TIMER v6.2</title>
-<style>
-:root{
-  --bg:#111;
-  --panel:#1d1d1d;
-  --text:#fff;
-}
-
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:-apple-system, BlinkMacSystemFont, sans-serif;
-  -webkit-tap-highlight-color:transparent;
-}
-
-body{
-  background:var(--bg);
-  color:var(--text);
-  padding:12px;
-  max-width:1000px;
-  margin:auto;
-}
-
-.header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:15px;
-}
-
-.titleArea{
-  display:flex;
-  align-items:center;
-  gap:12px;
-}
-
-.title{
-  font-size:28px;
-  font-weight:700;
-}
-
-.counter{
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-
-.counter button{
-  width:34px;
-  height:34px;
-  border:none;
-  border-radius:50%;
-  background:#333;
-  color:white;
-  font-size:20px;
-}
-
-#timerCount{
-  min-width:24px;
-  text-align:center;
-  font-size:20px;
-  font-weight:bold;
-}
-
-.menuBtn{
-  border:none;
-  background:none;
-  color:white;
-  font-size:28px;
-}
-
-#grid{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:12px;
-}
-
-.card{
-  background:var(--panel);
-  border-radius:18px;
-  padding:12px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-}
-
-.svgWrap{
-  position:relative;
-  width:140px;
-  height:140px;
-  cursor:pointer;
-  touch-action:manipulation;
-}
-
-svg{
-  width:100%;
-  height:100%;
-  transform:rotate(-90deg);
-}
-
-.bg-ring{
-  fill:none;
-  stroke:#444;
-  stroke-width:10;
-}
-
-.progress-ring{
-  fill:none;
-  stroke-width:10;
-  stroke-linecap:round;
-  transition:stroke-dashoffset .4s linear;
-}
-
-.center{
-  position:absolute;
-  inset:0;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  align-items:center;
-  pointer-events:none;
-}
-
-.time{
-  font-size:24px;
-  font-weight:bold;
-  color:#fff;
-}
-
-.status{
-  font-size:22px;
-  margin-top:4px;
-}
-
-.nameRow{
-  margin-top:10px;
-  display:flex;
-  align-items:center;
-  gap:6px;
-}
-
-.name{
-  font-size:15px;
-  font-weight:bold;
-}
-
-.resetBtn{
-  width:22px;
-  height:22px;
-  font-size:14px;
-  border:none;
-  border-radius:50%;
-  background:#333;
-  color:white;
-}
-
-dialog{
-  width:min(92vw, 360px);
-  border:none;
-  border-radius:18px;
-  padding:20px;
-  margin:auto;
-}
-
-dialog button{
-  padding:10px 14px;
-  margin:4px;
-}
-
-dialog input[type="text"],
-dialog input[type="number"],
-dialog input[type="color"],
-dialog select{
-  width:100%;
-  padding:10px;
-  margin-bottom:10px;
-}
-
-dialog input[type="range"]{
-  width:100%;
-  margin:8px 0 12px;
-}
-
-.settingItem{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:12px 0;
-}
-
-.settingNote{
-  font-size:12px;
-  color:#555;
-  line-height:1.4;
-  margin-top:8px;
-  margin-bottom:12px;
-}
-
-.presetRow{
-  display:flex;
-  align-items:center;
-  gap:8px;
-  margin-bottom:12px;
-}
-
-.presetRow input{
-  flex:1;
-  margin-bottom:0;
-}
-
-.circleBtn{
-  width:46px;
-  height:46px;
-  padding:0;
-  margin:0;
-  border:none;
-  border-radius:50%;
-  font-size:12px;
-  font-weight:bold;
-  color:#fff;
-  flex-shrink:0;
-  cursor:pointer;
-}
-
-.saveCircleBtn{
-  background:#2e7d32;
-}
-
-.loadCircleBtn{
-  background:#1565c0;
-}
-
-@media(orientation:landscape){
-  #grid{
-    grid-template-columns:repeat(3,1fr);
-  }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>DIY 家具プランナー（棚・机・椅子対応）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    /* スライダーのタッチ操作性を向上 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #d97706;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #d97706;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    /* チェック済みアイテムの打ち消しスタイル */
+    .checked-row {
+      background-color: #f1f5f9;
+      opacity: 0.65;
+    }
+    .checked-row .item-title {
+      text-decoration: line-through;
+    }
+    /* フローティング3D別窓ウィンドウのスタイル */
+    #floating3dWindow {
+      position: fixed;
+      z-index: 45;
+      box-shadow: 0 20px 35px -5px rgba(15, 23, 42, 0.35), 0 8px 15px -6px rgba(15, 23, 42, 0.25);
+      transition: width 0.2s ease, height 0.2s ease;
+    }
+  </style>
 </head>
+<body class="pb-24 select-none">
 
-<body>
-
-<div class="header">
-  <div class="titleArea">
-    <div class="title">QUAD TIMER</div>
-    <div class="counter">
-      <button id="minusBtn">−</button>
-      <div id="timerCount">4</div>
-      <button id="plusBtn">+</button>
-    </div>
-  </div>
-  <button id="menuBtn" class="menuBtn">⋮</button>
-</div>
-
-<div id="grid"></div>
-
-<dialog id="editDialog">
-  <h3>タイマー編集</h3>
-  <input id="editName" type="text" placeholder="タイマー名">
-  <input id="editMinutes" type="number" min="1" placeholder="時間（分）">
-  <label>リングカラー</label>
-  <input id="editColor" type="color">
-  <br><br>
-  <button id="saveEditBtn">保存</button>
-  <button id="closeEditBtn">閉じる</button>
-</dialog>
-
-<dialog id="menuDialog">
-  <h3>メニュー</h3>
-  <button id="allStartBtn">ALL START</button>
-  <br><br>
-  <button id="allStopBtn">ALL STOP</button>
-  <br><br>
-  <button id="presetBtn">プリセット</button>
-  <br><br>
-  <button id="alertSettingsBtn">通知・音量設定</button>
-  <br><br>
-  <button id="closeMenuBtn">閉じる</button>
-</dialog>
-
-<dialog id="alertSettingsDialog">
-  <h3>通知・音量設定</h3>
-  <div class="settingItem">
-    <label for="bellEnabledInput">ベル音（閉じるまでリピート）</label>
-    <input id="bellEnabledInput" type="checkbox">
-  </div>
-  <div>
-    <label for="bellTypeInput">ベル音の種類</label>
-    <select id="bellTypeInput">
-      <option value="standard">標準ベル（ピピピッ）</option>
-      <option value="chime">チャイム（ピンポーン）</option>
-      <option value="digital">デジタルアラーム（電子音）</option>
-      <option value="soft">ソフトトーン（穏やかな音）</option>
-    </select>
-  </div>
-  <div class="settingItem">
-    <label for="vibrateEnabledInput">バイブ（閉じるまでリピート）</label>
-    <input id="vibrateEnabledInput" type="checkbox">
-  </div>
-  <div>
-    <label for="bellVolumeInput">ベル音量: <span id="bellVolumeLabel">50%</span></label>
-    <input id="bellVolumeInput" type="range" min="0" max="100" step="5">
-  </div>
-  <button id="testBellBtn">音を鳴らして確認</button>
-  <p class="settingNote">
-    ※iPhoneはSafariの仕様上、ブラウザからのバイブ振動には非対応です。また、本体のサイレントスイッチ（消音）がONだと音が鳴らない場合があります。
-  </p>
-  <button id="saveAlertSettingsBtn">保存</button>
-  <button id="closeAlertSettingsBtn">閉じる</button>
-</dialog>
-
-<dialog id="finishDialog">
-  <h3 id="finishTitle">タイマー終了</h3>
-  <p>時間になりました</p>
-  <button id="finishStopBtn">閉じる</button>
-</dialog>
-
-<dialog id="presetDialog">
-  <h3>プリセット</h3>
-  <div>
-    <div class="presetRow">
-      <input id="presetName1" type="text" placeholder="プリセット1">
-      <button id="savePreset1" class="circleBtn saveCircleBtn">保存</button>
-      <button id="loadPreset1" class="circleBtn loadCircleBtn">読込</button>
-    </div>
-
-    <div class="presetRow">
-      <input id="presetName2" type="text" placeholder="プリセット2">
-      <button id="savePreset2" class="circleBtn saveCircleBtn">保存</button>
-      <button id="loadPreset2" class="circleBtn loadCircleBtn">読込</button>
-    </div>
-
-    <div class="presetRow">
-      <input id="presetName3" type="text" placeholder="プリセット3">
-      <button id="savePreset3" class="circleBtn saveCircleBtn">保存</button>
-      <button id="loadPreset3" class="circleBtn loadCircleBtn">読込</button>
-    </div>
-
-    <div class="presetRow">
-      <input id="presetName4" type="text" placeholder="プリセット4">
-      <button id="savePreset4" class="circleBtn saveCircleBtn">保存</button>
-      <button id="loadPreset4" class="circleBtn loadCircleBtn">読込</button>
-    </div>
-
-    <button id="closePresetBtn">閉じる</button>
-  </div>
-</dialog>
-
-<script>
-const STORAGE_KEY = "quadTimerV62";
-
-let timerCount = 4;
-let slots = [];
-let currentEdit = -1;
-let finishedTimerIndex = -1;
-let wakeLock = null;
-let alarmRepeatTimer = null;
-let sharedAudioCtx = null;
-
-let alertSettings = {
-  bellEnabled: true,
-  bellType: "standard",
-  vibrateEnabled: true,
-  bellVolume: 50
-};
-
-const intervals = {};
-
-const colors = [
-  "#4DA3FF",
-  "#FF9800",
-  "#BA68C8",
-  "#00C853",
-  "#FF4081",
-  "#00BCD4",
-  "#FFD600",
-  "#FFFFFF"
-];
-
-function getAudioContext(){
-  if(!sharedAudioCtx || sharedAudioCtx.state === "closed"){
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if(AudioCtx){
-      sharedAudioCtx = new AudioCtx();
-    }
-  }
-  return sharedAudioCtx;
-}
-
-async function unlockAudio(){
-  try{
-    const ctx = getAudioContext();
-    if(!ctx) return;
-    if(ctx.state === "suspended"){
-      await ctx.resume();
-    }
-    // 無音の極短バッファを流してiOS Safariのオーディオ出力を確実に有効化
-    const buffer = ctx.createBuffer(1, 1, 22050);
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    src.connect(ctx.destination);
-    src.start(0);
-  }catch(e){}
-}
-
-document.addEventListener("pointerdown", unlockAudio, { passive: true });
-document.addEventListener("touchstart", unlockAudio, { passive: true });
-
-function hasAnyRunningTimer(){
-  return slots.some(slot => slot.running);
-}
-
-async function updateWakeLock(){
-  if(!("wakeLock" in navigator)) return;
-
-  try{
-    if(hasAnyRunningTimer() && document.visibilityState === "visible"){
-      if(!wakeLock){
-        wakeLock = await navigator.wakeLock.request("screen");
-        wakeLock.addEventListener("release", () => {
-          wakeLock = null;
-        });
-      }
-    }else{
-      if(wakeLock){
-        await wakeLock.release();
-        wakeLock = null;
-      }
-    }
-  }catch(e){
-    console.log("WakeLock error:", e);
-  }
-}
-
-function createDefaultSlot(index){
-  return {
-    name: "タイマー" + (index + 1),
-    minutes: 5,
-    remaining: 5 * 60,
-    color: colors[index % colors.length],
-    running: false,
-    finished: false,
-    endTime: null
-  };
-}
-
-function saveData(){
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify({
-      timerCount,
-      slots,
-      alertSettings
-    })
-  );
-}
-
-function loadPresetNames(){
-  for(let i = 1; i <= 4; i++){
-    const saved = localStorage.getItem("preset" + i);
-    if(saved){
-      try{
-        const data = JSON.parse(saved);
-        if(data && data.name){
-          document.getElementById("presetName" + i).value = data.name;
-        }
-      }catch(e){}
-    }
-  }
-}
-
-function loadData(){
-  const saved = localStorage.getItem(STORAGE_KEY);
-  slots = [];
-
-  if(saved){
-    try{
-      const data = JSON.parse(saved);
-      if(typeof data.timerCount === "number"){
-        timerCount = Math.min(8, Math.max(1, data.timerCount));
-      }
-      if(data.alertSettings){
-        alertSettings = {
-          bellEnabled: data.alertSettings.bellEnabled !== undefined ? Boolean(data.alertSettings.bellEnabled) : true,
-          bellType: data.alertSettings.bellType || "standard",
-          vibrateEnabled: data.alertSettings.vibrateEnabled !== undefined ? Boolean(data.alertSettings.vibrateEnabled) : true,
-          bellVolume: typeof data.alertSettings.bellVolume === "number" ? Math.min(100, Math.max(0, data.alertSettings.bellVolume)) : 50
-        };
-      }
-      if(Array.isArray(data.slots)){
-        slots = data.slots.slice(0, timerCount).map((s, idx) => {
-          const def = createDefaultSlot(idx);
-          const minutes = Math.max(1, Number(s.minutes) || def.minutes);
-          let remaining = typeof s.remaining === "number" ? Math.max(0, s.remaining) : minutes * 60;
-          let running = Boolean(s.running);
-          let finished = Boolean(s.finished);
-          const endTime = s.endTime || null;
-
-          if(running && endTime){
-            remaining = Math.max(0, Math.floor((endTime - Date.now()) / 1000));
-            if(remaining <= 0){
-              remaining = 0;
-              running = false;
-              finished = true;
-            }
-          }else{
-            running = false;
-          }
-
-          return {
-            name: s.name || def.name,
-            minutes,
-            remaining,
-            color: s.color || def.color,
-            running,
-            finished,
-            endTime: running ? endTime : null
-          };
-        });
-      }
-    }catch(e){
-      console.error("Failed to load saved data:", e);
-    }
-  }
-
-  while(slots.length < timerCount){
-    slots.push(createDefaultSlot(slots.length));
-  }
-
-  slots.forEach((slot, idx) => {
-    if(slot.running){
-      slot.running = false;
-      startTimer(idx);
-    }
-  });
-
-  loadPresetNames();
-  updateWakeLock();
-}
-
-function formatTime(sec){
-  sec = Math.max(0, Math.floor(sec));
-  const min = Math.floor(sec / 60);
-  const s = sec % 60;
-  return (
-    String(min).padStart(2, "0") +
-    ":" +
-    String(s).padStart(2, "0")
-  );
-}
-
-function getProgress(slot){
-  const total = slot.minutes * 60;
-  if(total <= 0) return 0;
-  return 1 - (slot.remaining / total);
-}
-
-function render(){
-  document.getElementById("timerCount").textContent = timerCount;
-
-  const grid = document.getElementById("grid");
-  grid.innerHTML = "";
-
-  slots.forEach((slot, index) => {
-    const progress = getProgress(slot);
-    const radius = 50;
-    const circumference = 2 * Math.PI * radius;
-    const offset = circumference - (progress * circumference);
-
-    const card = document.createElement("div");
-    card.className = "card";
-
-    const statusIcon = slot.finished ? "✓" : slot.running ? "▶" : "⏸";
-    const timeText = formatTime(slot.remaining);
-
-    card.innerHTML = `
-      <div class="svgWrap" data-index="${index}">
-        <svg viewBox="0 0 120 120">
-          <circle class="bg-ring" cx="60" cy="60" r="50"></circle>
-          <circle
-            class="progress-ring"
-            cx="60"
-            cy="60"
-            r="50"
-            style="
-              stroke:${slot.color};
-              stroke-dasharray:${circumference};
-              stroke-dashoffset:${offset};
-            "
-          ></circle>
-        </svg>
-        <div class="center">
-          <div class="time">${timeText}</div>
-          <div class="status">${statusIcon}</div>
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md">
+    <div class="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div id="headerIconBadge" class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-900 font-black text-lg shadow-inner">
+          棚
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">DIY 家具プランナー</h1>
+          <p class="text-[11px] text-slate-300">棚・机・椅子の木取り寸法＆3D立体プレビュー</p>
         </div>
       </div>
-      <div class="nameRow">
-        <div class="name">${slot.name}</div>
-        <button class="resetBtn" data-reset="${index}">↺</button>
+      <button onclick="openHelpModal()" class="text-xs bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-amber-300 border border-slate-700 px-3 py-2 rounded-xl font-semibold transition">
+        スマホ保存法
+      </button>
+    </div>
+
+    <!-- 家具タイプ切り替えバー（棚 / 机 / 椅子） -->
+    <div class="bg-slate-950/60 px-4 py-2 border-t border-slate-800">
+      <div class="max-w-2xl mx-auto grid grid-cols-3 gap-1.5 bg-slate-800 p-1 rounded-xl">
+        <button id="typeBtn-shelf" onclick="setFurnitureType('shelf')" class="py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 shadow transition">
+          📚 棚 (ラック)
+        </button>
+        <button id="typeBtn-desk" onclick="setFurnitureType('desk')" class="py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+          🖥️ 机 (デスク)
+        </button>
+        <button id="typeBtn-chair" onclick="setFurnitureType('chair')" class="py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition">
+          🪑 椅子 (スツール)
+        </button>
       </div>
-    `;
+    </div>
 
-    grid.appendChild(card);
-  });
+    <!-- サマリーバー（常に外寸と主要内寸を確認可能） -->
+    <div class="bg-slate-800 border-t border-slate-700 px-4 py-2">
+      <div class="max-w-2xl mx-auto flex items-center justify-between text-xs">
+        <div>
+          <span class="text-slate-400">外寸:</span>
+          <span id="summaryOuter" class="font-bold text-white ml-1">W800 × D300 × H900mm</span>
+        </div>
+        <div>
+          <span id="summarySubLabel" class="text-slate-400">1段内寸高:</span>
+          <span id="summaryInnerH" class="font-bold text-amber-400 ml-1">約269mm</span>
+        </div>
+      </div>
+    </div>
+  </header>
 
-  attachEvents();
-}
+  <!-- メインコンテンツエリア -->
+  <main class="max-w-2xl mx-auto px-3 pt-4 space-y-4">
 
-function attachEvents(){
-  document.querySelectorAll(".svgWrap").forEach(el => {
-    const index = Number(el.dataset.index);
-    let longPress = false;
-    let pressTimer;
+    <!-- タブ1: 寸法・仕様入力 -->
+    <section id="tab-input" class="space-y-4">
+      <!-- クイックプリセット -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="w-2 h-4 bg-amber-500 rounded-full inline-block"></span>
+            定番サイズから選ぶ（クイック設定）
+          </h2>
+        </div>
+        <div id="presetButtonsContainer" class="grid grid-cols-3 gap-2">
+          <!-- JSで家具タイプに応じたプリセットを生成 -->
+        </div>
+      </div>
 
-    el.addEventListener("touchstart", () => {
-      unlockAudio();
-      longPress = false;
-      pressTimer = setTimeout(() => {
-        longPress = true;
-        openEditor(index);
-      }, 700);
-    }, { passive: true });
+      <!-- 外寸入力カード -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-5">
+        <h2 id="dimSectionTitle" class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+          <span class="w-2 h-4 bg-amber-500 rounded-full inline-block"></span>
+          1. 作りたい棚の外寸（ミリ単位）
+        </h2>
 
-    el.addEventListener("touchend", () => {
-      clearTimeout(pressTimer);
-      if(longPress) return;
-      toggleTimer(index);
-    });
+        <!-- 幅 (W) -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="inputW" class="text-sm font-bold text-slate-700">幅 (W)</label>
+            <div class="flex items-center gap-1">
+              <button onclick="adjustVal('W', -10)" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-bold text-slate-700">-</button>
+              <input type="number" id="numW" value="800" min="250" max="2000" step="10"
+                class="w-20 text-right font-extrabold text-base text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:border-amber-500 focus:outline-none">
+              <span class="text-xs font-bold text-slate-500">mm</span>
+              <button onclick="adjustVal('W', 10)" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-bold text-slate-700">+</button>
+            </div>
+          </div>
+          <input type="range" id="rangeW" min="250" max="2000" step="10" value="800" class="w-full">
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+            <span>250mm</span>
+            <span>1000mm</span>
+            <span>2000mm</span>
+          </div>
+        </div>
 
-    el.addEventListener("contextmenu", e => {
-      e.preventDefault();
-      openEditor(index);
-    });
-  });
+        <!-- 奥行 (D) -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label for="inputD" class="text-sm font-bold text-slate-700">奥行 (D)</label>
+            <div class="flex items-center gap-1">
+              <button onclick="adjustVal('D', -10)" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-bold text-slate-700">-</button>
+              <input type="number" id="numD" value="300" min="150" max="900" step="10"
+                class="w-20 text-right font-extrabold text-base text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:border-amber-500 focus:outline-none">
+              <span class="text-xs font-bold text-slate-500">mm</span>
+              <button onclick="adjustVal('D', 10)" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-bold text-slate-700">+</button>
+            </div>
+          </div>
+          <input type="range" id="rangeD" min="150" max="900" step="10" value="300" class="w-full">
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+            <span>150mm</span>
+            <span>500mm</span>
+            <span>900mm</span>
+          </div>
+        </div>
 
-  document.querySelectorAll(".resetBtn").forEach(btn => {
-    const index = Number(btn.dataset.reset);
-    btn.addEventListener("click", e => {
-      e.stopPropagation();
-      unlockAudio();
-      if(confirm("リセットしますか？")){
-        resetTimer(index);
+        <!-- 高さ (H) -->
+        <div>
+          <div class="flex justify-between items-center mb-1.5">
+            <label id="labelH" for="inputH" class="text-sm font-bold text-slate-700">高さ (H)</label>
+            <div class="flex items-center gap-1">
+              <button onclick="adjustVal('H', -10)" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-bold text-slate-700">-</button>
+              <input type="number" id="numH" value="900" min="250" max="2200" step="10"
+                class="w-20 text-right font-extrabold text-base text-slate-900 bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 focus:border-amber-500 focus:outline-none">
+              <span class="text-xs font-bold text-slate-500">mm</span>
+              <button onclick="adjustVal('H', 10)" class="w-8 h-8 rounded-lg bg-slate-100 active:bg-slate-200 font-bold text-slate-700">+</button>
+            </div>
+          </div>
+          <input type="range" id="rangeH" min="250" max="2200" step="10" value="900" class="w-full">
+          <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+            <span>250mm</span>
+            <span>1100mm</span>
+            <span>2200mm</span>
+          </div>
+        </div>
+
+        <!-- 棚専用オプション：総段数 -->
+        <div id="optShelfBox" class="pt-2 border-t border-slate-100">
+          <div class="flex justify-between items-center mb-2">
+            <div>
+              <span class="text-sm font-bold text-slate-700">棚板の総段数</span>
+              <span class="block text-[11px] text-slate-500">※天板・底板を含めた枚数</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="changeShelves(-1)" class="w-10 h-10 rounded-xl bg-slate-100 active:bg-slate-200 font-extrabold text-lg text-slate-800">-</button>
+              <div class="w-14 text-center">
+                <span id="shelfCountDisplay" class="text-xl font-black text-amber-600">4</span>
+                <span class="text-xs font-bold text-slate-600">段</span>
+              </div>
+              <button onclick="changeShelves(1)" class="w-10 h-10 rounded-xl bg-slate-100 active:bg-slate-200 font-extrabold text-lg text-slate-800">+</button>
+            </div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex justify-between items-center text-xs">
+            <span class="text-amber-900 font-medium">1スペースあたりの内寸高さ目安:</span>
+            <span id="innerHeightPreview" class="font-extrabold text-amber-800 text-sm">269 mm</span>
+          </div>
+        </div>
+
+        <!-- 机専用オプション：足元下棚 -->
+        <div id="optDeskBox" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-sm font-bold text-slate-700">足元の収納棚（中棚）</span>
+              <span class="block text-[11px] text-slate-500">脚の横揺れ防止にも効果的です</span>
+            </div>
+            <label class="inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="deskLowerShelf" class="w-5 h-5 accent-amber-600 rounded" onchange="toggleDeskShelf(this.checked)">
+              <span class="ml-2 text-xs font-bold text-slate-700">付ける</span>
+            </label>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex justify-between items-center text-xs">
+            <span class="text-amber-900 font-medium">天板下の有効高さ（膝上スペース）:</span>
+            <span id="deskClearancePreview" class="font-extrabold text-amber-800 text-sm">612 mm</span>
+          </div>
+        </div>
+
+        <!-- 椅子専用オプション：背もたれ有無 -->
+        <div id="optChairBox" class="hidden pt-2 border-t border-slate-100 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-sm font-bold text-slate-700">背もたれ（バックレスト）</span>
+              <span class="block text-[11px] text-slate-500">OFFにするとスツール・ベンチになります</span>
+            </div>
+            <label class="inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="chairBackrest" checked class="w-5 h-5 accent-amber-600 rounded" onchange="toggleChairBackrest(this.checked)">
+              <span class="ml-2 text-xs font-bold text-slate-700">付ける</span>
+            </label>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 flex justify-between items-center text-xs">
+            <span class="text-amber-900 font-medium">座面高（SH）の目安:</span>
+            <span id="chairSeatHeightPreview" class="font-extrabold text-amber-800 text-sm">420 mm（標準ダイニング）</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 木材規格と用途 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+          <span class="w-2 h-4 bg-amber-500 rounded-full inline-block"></span>
+          2. 使用する木材と用途（耐荷重）
+        </h2>
+
+        <!-- 木材選択 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-2">使用する木材の規格</label>
+          <div class="grid grid-cols-1 gap-2" id="materialOptions">
+            <label class="flex items-center justify-between p-3 rounded-xl border-2 border-amber-500 bg-amber-50/60 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="material" value="pine18" checked class="w-4 h-4 text-amber-600 accent-amber-600">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">パイン集成材 / ランバーコア (厚18mm)</div>
+                  <div class="text-[11px] text-slate-600">加工しやすく反りが少ない定番の棚板材</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-white px-2 py-1 rounded-lg border border-slate-200 text-slate-700">18mm</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="material" value="1x4" class="w-4 h-4 text-amber-600 accent-amber-600">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">1×4材（ワンバイフォー: 19×89mm）</div>
+                  <div class="text-[11px] text-slate-600">安価で入手性◎ 奥行に合わせて複数枚並べます</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-slate-100 px-2 py-1 rounded-lg text-slate-700">19mm</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="material" value="2x4" class="w-4 h-4 text-amber-600 accent-amber-600">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">2×4材（ツーバイフォー: 38×89mm）</div>
+                  <div class="text-[11px] text-slate-600">頑丈な重作業・ガレージ・重量物ラック向け</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-slate-100 px-2 py-1 rounded-lg text-slate-700">38mm</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="material" value="ply15" class="w-4 h-4 text-amber-600 accent-amber-600">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">ラワン合板 / ファルカタ材 (厚15mm)</div>
+                  <div class="text-[11px] text-slate-600">軽くて扱いやすい小型〜中型棚向け</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-slate-100 px-2 py-1 rounded-lg text-slate-700">15mm</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="material" value="ply12" class="w-4 h-4 text-amber-600 accent-amber-600">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">合板 (厚12mm)</div>
+                  <div class="text-[11px] text-slate-600">小物・軽量ディスプレイ向け（補強推奨）</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-slate-100 px-2 py-1 rounded-lg text-slate-700">12mm</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 机・椅子専用の脚の木材選択 -->
+        <div id="optLegWoodBox" class="hidden pt-3 border-t border-slate-100 space-y-2">
+          <label class="block text-xs font-bold text-slate-700">🦵 脚の木材（机・椅子専用）</label>
+          <div class="grid grid-cols-1 gap-2" id="legWoodOptions">
+            <label class="flex items-center justify-between p-3 rounded-xl border-2 border-amber-500 bg-amber-50/60 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="legWood" value="2x4" checked class="w-4 h-4 text-amber-600 accent-amber-600">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">2×4材 (38×89mm) をそのまま使う</div>
+                  <div class="text-[11px] text-slate-600">縦割り不要・長さカットだけで頑丈な脚になり、幕板や貫の寸法も自動再計算します</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-white px-2 py-1 rounded-lg border border-slate-200 text-amber-800 shrink-0">38×89</span>
+            </label>
+
+            <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="legWood" value="same" class="w-4 h-4 text-amber-600 accent-amber-600">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">天板・座面と同じ木材を使う</div>
+                  <div class="text-[11px] text-slate-600">上で選んだメイン木材の厚みで脚を切り出して統一感を出します</div>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold bg-slate-100 px-2 py-1 rounded-lg text-slate-700 shrink-0">同材</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 耐荷重・用途 -->
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-2">載せるもの・強度レベル（補強の自動判定に使用）</label>
+          <div class="grid grid-cols-3 gap-2" id="loadOptions">
+            <button type="button" data-load="light" onclick="setLoad('light')" class="load-btn p-2.5 rounded-xl border border-slate-200 bg-white text-center transition">
+              <div class="text-xs font-bold text-slate-800">軽量</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">雑貨・小物</div>
+            </button>
+            <button type="button" data-load="standard" onclick="setLoad('standard')" class="load-btn p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-center transition">
+              <div class="text-xs font-bold text-amber-900">標準</div>
+              <div class="text-[10px] text-amber-700 mt-0.5">本・食器・箱</div>
+            </button>
+            <button type="button" data-load="heavy" onclick="setLoad('heavy')" class="load-btn p-2.5 rounded-xl border border-slate-200 bg-white text-center transition">
+              <div class="text-xs font-bold text-slate-800">重量</div>
+              <div class="text-[10px] text-slate-500 mt-0.5">工具・家電</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 次へ誘導ボタン -->
+        <button onclick="switchTab('diagram')" class="w-full py-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+          <span>展開図と補強配置を確認する</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- タブ2: 展開図＆補強配置 -->
+    <section id="tab-diagram" class="hidden space-y-4">
+      <div id="diagramCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+            <span class="w-2 h-4 bg-amber-500 rounded-full inline-block"></span>
+            構造図・3D立体プレビュー
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <!-- 3D別窓起動ボタン -->
+            <button id="btnOpenFloat3d" onclick="openFloating3d()" class="px-2.5 py-1.5 rounded-xl text-xs font-extrabold bg-slate-900 hover:bg-slate-800 text-amber-300 shadow-xs transition flex items-center gap-1">
+              <span>🪟</span>
+              <span>別窓で表示</span>
+            </button>
+            <!-- 正面図 / 側面図 / 3D立体 切替 -->
+            <div class="inline-flex rounded-xl bg-slate-100 p-1">
+              <button id="btnViewFront" onclick="setDiagramView('front')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition">
+                正面図
+              </button>
+              <button id="btnViewSide" onclick="setDiagramView('side')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">
+                側面図
+              </button>
+              <button id="btnView3d" onclick="setDiagramView('3d')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition flex items-center gap-1">
+                <span>🧊</span>
+                <span>立体(3D)</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2D SVG キャンバスコンテナ -->
+        <div id="view2dContainer" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 flex items-center justify-center overflow-hidden">
+          <svg id="blueprintSvg" class="w-full h-auto max-h-[380px]" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <!-- 3D Three.js キャンバスコンテナ -->
+        <div id="view3dContainer" class="hidden space-y-2.5">
+          <div id="threeBoxFrame" class="relative w-full h-[340px] bg-gradient-to-b from-slate-100 to-slate-200 border border-slate-200 rounded-xl overflow-hidden touch-none">
+            <div id="threeCanvasWrapper" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+            <div id="threeRotateHint" class="absolute top-2.5 left-2.5 bg-slate-900/75 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg pointer-events-none backdrop-blur-xs">
+              👆 ドラッグで360°回転
+            </div>
+            <button onclick="reset3dCamera()" class="absolute bottom-2 right-2 bg-white/90 hover:bg-white text-slate-800 text-[10px] font-bold px-2 py-1 rounded-lg shadow border border-slate-200 transition">
+              正面に戻す
+            </button>
+          </div>
+
+          <!-- 立体イメージ画像出力ボタン -->
+          <div id="export3dBtnRow" class="flex gap-2">
+            <button onclick="export3dImage()" class="flex-1 py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:bg-amber-800 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+              <span>📸</span>
+              <span>この角度の立体イメージ画像を出力・保存</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 凡例 -->
+        <div id="diagramLegendBox" class="mt-3 flex flex-wrap gap-3 text-[11px] text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-amber-200 border border-amber-700 inline-block"></span>
+            <span>本体木材（側板・棚板・天板・脚）</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded bg-rose-500/20 border-2 border-dashed border-rose-600 inline-block"></span>
+            <span class="font-bold text-rose-700">自動提案の補強パーツ</span>
+          </div>
+          <div id="highlightLegend" class="hidden items-center gap-1.5 w-full pt-1.5 mt-0.5 border-t border-slate-200">
+            <span class="w-3.5 h-3.5 rounded bg-sky-500 border border-sky-800 inline-block animate-pulse"></span>
+            <span id="highlightLegendText" class="font-extrabold text-sky-700">選択中のパーツ位置を強調表示中</span>
+            <button onclick="clearPartHighlight()" class="ml-auto text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-2 py-0.5 rounded">
+              解除
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 補強アドバイスリスト -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+          <span class="w-2 h-4 bg-rose-500 rounded-full inline-block"></span>
+          このサイズ・用途に必要な補強診断
+        </h3>
+        <div id="reinforcementCards" class="space-y-2.5">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+
+      <button onclick="switchTab('cutlist')" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+        <span>カット寸法・ホームセンター購入リストを見る</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- タブ3: カットリスト＆ホームセンター購入目安 -->
+    <section id="tab-cutlist" class="hidden space-y-4">
+      <!-- 別窓3D再表示バー（別窓を閉じたときにすぐ開けるボタン） -->
+      <div class="bg-slate-900 text-white rounded-2xl px-3.5 py-2.5 shadow-sm flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-base">🧊</span>
+          <div class="truncate">
+            <div class="text-xs font-bold text-amber-300 truncate" id="cutlistFloatStatus">3D立体プレビュー（別窓ドラッグ移動対応）</div>
+            <div class="text-[10px] text-slate-300 truncate">各パーツの「📍 場所を見る」で青く光ります</div>
+          </div>
+        </div>
+        <button onclick="openFloating3d()" class="shrink-0 bg-amber-500 hover:bg-amber-400 active:bg-amber-600 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-xl shadow transition">
+          🪟 3D別窓を開く
+        </button>
+      </div>
+
+      <!-- カットサービス依頼用リスト -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-2 h-4 bg-amber-500 rounded-full inline-block"></span>
+              カット寸法リスト（木取り表）
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">板厚・脚断面を引いた正確な仕上がり寸法です。タップでチェック可。</p>
+          </div>
+          <button onclick="copyCutList()" class="text-xs bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-800 font-bold px-3 py-2 rounded-xl border border-slate-300 transition">
+            メモをコピー
+          </button>
+        </div>
+
+        <div id="cutListContainer" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden">
+          <!-- JSで動的生成 -->
+        </div>
+
+        <!-- ホームセンターカット受付用紙モード（規格材別グループ表示） -->
+        <div class="bg-amber-50/80 border-2 border-amber-300 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+              <span>🪚</span>
+              <span>ホームセンター加工受付用（規格材別カット指示）</span>
+            </h3>
+            <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-full">店員提示用</span>
+          </div>
+          <p class="text-[11px] text-amber-900/80">
+            売り場で選んだ元の木材ごとに「どこを何ミリで切るか」をまとめています。
+          </p>
+          <div id="hcOrderSheetContainer" class="space-y-2">
+            <!-- JSで動的生成 -->
+          </div>
+        </div>
+
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 leading-relaxed">
+          <span class="font-bold">💡 カット依頼のコツ：</span>
+          ホームセンターのパネルソー（直線カット）では、鋸刃の厚み（約3〜4mm）分だけ短くなります。同じ長さの板は「まとめて同寸カット（共切り）」と伝えると誤差なく揃います。
+        </div>
+      </div>
+
+      <!-- ホームセンター購入リスト目安 -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <span class="w-2 h-4 bg-emerald-600 rounded-full inline-block"></span>
+              売り場での買出しチェックリスト
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">標準的な規格材（1820mm等）から切り出す場合の目安</p>
+          </div>
+          <button onclick="resetChecks()" class="text-xs text-slate-500 underline px-2 py-1">
+            チェック解除
+          </button>
+        </div>
+
+        <div id="shoppingListContainer" class="space-y-2">
+          <!-- JSで動的生成 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 下部固定ナビゲーションバー（スマホ片手操作向け） -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('input')" id="nav-input" class="nav-btn flex flex-col items-center justify-center gap-1 text-amber-600 font-bold border-t-2 border-amber-600 bg-amber-50/40">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+        <span class="text-[11px]">1. 寸法・仕様</span>
+      </button>
+
+      <button onclick="switchTab('diagram')" id="nav-diagram" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/></svg>
+        <span class="text-[11px]">2. 展開図・補強</span>
+      </button>
+
+      <button onclick="switchTab('cutlist')" id="nav-cutlist" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[11px]">3. カット・買出し</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- トースト通知（alertの代替） -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300">
+    コピーしました
+  </div>
+
+  <!-- ドラッグ移動できるフローティング3D別窓ウィンドウ -->
+  <div id="floating3dWindow" class="hidden w-[250px] sm:w-[300px] bg-white rounded-2xl border-2 border-slate-800 overflow-hidden" style="top: 125px; right: 12px;">
+    <!-- ドラッグハンドル（ここを掴んで画面内の好きな場所へ移動） -->
+    <div id="floating3dHeader" class="bg-slate-900 text-white px-2.5 py-2 flex items-center justify-between gap-1 cursor-move touch-none select-none">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="text-amber-400 text-xs font-black">✥</span>
+        <span id="floating3dTitle" class="text-[11px] font-bold truncate">3D立体ビュー（ここを掴んで移動）</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="toggleFloating3dSize()" id="btnFloatSize" title="サイズ切替" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[10px] font-bold text-slate-200">
+          拡大
+        </button>
+        <button type="button" onclick="toggleFloating3dMinimize()" id="btnFloatMin" title="最小化" class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-[10px] font-bold text-slate-200">
+          －
+        </button>
+        <button type="button" onclick="closeFloating3d()" title="閉じる" class="px-1.5 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-[10px] font-bold text-white">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <!-- 選択中パーツのミニステータスバー -->
+    <div id="floating3dPartBar" class="hidden bg-sky-600 text-white px-2.5 py-1 text-[10px] font-bold flex items-center justify-between gap-1">
+      <span id="floating3dPartName" class="truncate">📍 パーツ選択中</span>
+      <button type="button" onclick="clearPartHighlight()" class="bg-sky-800 px-1.5 py-0.5 rounded text-[9px] shrink-0">解除</button>
+    </div>
+
+    <!-- 3Dキャンバス差し込み先 -->
+    <div id="floating3dBody" class="bg-slate-100">
+      <div id="floating3dSlot"></div>
+    </div>
+  </div>
+
+  <!-- 出力した立体イメージ画像のプレビューモーダル -->
+  <div id="imagePreviewModal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+        <h3 class="text-sm font-bold text-slate-900">完成立体イメージ画像</h3>
+        <button onclick="closeImageModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+        <img id="exportedImagePreview" src="" alt="家具の立体イメージ" class="w-full h-auto block">
+      </div>
+      <p class="text-[11px] text-slate-500 text-center">
+        ※スマホでは画像を長押しして「写真に保存」することもできます
+      </p>
+      <div class="flex gap-2">
+        <a id="downloadImageLink" href="#" download="diy-furniture-3d.png" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs text-center shadow">
+          画像をダウンロード
+        </a>
+        <button onclick="closeImageModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- スマホホーム画面追加ガイドモーダル -->
+  <div id="helpModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-bold text-slate-900">スマホのホーム画面に追加する方法</h3>
+        <button onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1">🍎 iPhone (Safari) の場合</div>
+          <p>画面下部の「共有ボタン（□に↑）」をタップし、メニュー内の<strong>「ホーム画面に追加」</strong>を選ぶとアプリのようにアイコンからすぐ開けます。</p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1">🤖 Android (Chrome) の場合</div>
+          <p>画面右上の「︙（メニュー）」をタップし、<strong>「ホーム画面に追加」</strong>または<strong>「アプリをインストール」</strong>を選択してください。</p>
+        </div>
+        <p class="text-[11px] text-slate-500">※入力した寸法データは自動的にスマホ内に保存されるため、売り場でも続きから確認できます。</p>
+      </div>
+      <button onclick="closeHelpModal()" class="w-full py-3 rounded-xl bg-slate-900 text-white font-bold text-sm">閉じる</button>
+    </div>
+  </div>
+
+  <script>
+    // アプリの状態管理
+    const state = {
+      furnitureType: 'shelf', // 'shelf' | 'desk' | 'chair'
+      W: 800,
+      D: 300,
+      H: 900, // 棚・机は総高さ、椅子の場合は座面高(SH)
+      shelves: 4, // 棚の総段数
+      deskLowerShelf: false, // 机の足元棚
+      chairBackrest: true, // 椅子の背もたれ有無
+      material: 'pine18',
+      legWood: '2x4', // '2x4' | 'same'（机・椅子専用の脚の木材選択）
+      load: 'standard', // light, standard, heavy
+      view: 'front', // front, side, 3d
+      isFloating3d: false, // フローティング3D別窓が開いているか
+      isFloatingLarge: false, // 別窓の拡大状態
+      isFloatingMinimized: false, // 別窓の最小化状態
+      highlightedPartId: null, // 図面・3Dで強調表示中のパーツID
+      checkedItems: {}
+    };
+
+    // 家具タイプ別の設定・プリセットデータ
+    const FURNITURE_META = {
+      shelf: {
+        name: '棚',
+        badge: '棚',
+        dimTitle: '1. 作りたい棚の外寸（ミリ単位）',
+        hLabel: '高さ (H)',
+        subLabel: '1段内寸高:',
+        presets: [
+          { title: '文庫・コミック棚', sub: 'W600×D200×H900', W: 600, D: 200, H: 900, shelves: 5, mat: 'pine18', load: 'standard' },
+          { title: 'A4ファイル・本棚', sub: 'W800×D300×H1100', W: 800, D: 300, H: 1100, shelves: 4, mat: 'pine18', load: 'heavy' },
+          { title: '2×4 工具ラック', sub: 'W1200×D450×H1500', W: 1200, D: 450, H: 1500, shelves: 4, mat: '2x4', load: 'heavy' }
+        ]
+      },
+      desk: {
+        name: '机',
+        badge: '机',
+        dimTitle: '1. 作りたい机の外寸（ミリ単位）',
+        hLabel: '天板高さ (H)',
+        subLabel: '膝上有効高:',
+        presets: [
+          { title: 'コンパクト学習机', sub: 'W900×D450×H700', W: 900, D: 450, H: 700, deskLowerShelf: false, mat: 'pine18', legWood: '2x4', load: 'standard' },
+          { title: 'PC・書斎デスク', sub: 'W1200×D600×H720', W: 1200, D: 600, H: 720, deskLowerShelf: true, mat: 'pine18', legWood: '2x4', load: 'standard' },
+          { title: 'DIY 作業台(2×4)', sub: 'W1500×D700×H750', W: 1500, D: 700, H: 750, deskLowerShelf: true, mat: '2x4', legWood: '2x4', load: 'heavy' }
+        ]
+      },
+      chair: {
+        name: '椅子',
+        badge: '椅',
+        dimTitle: '1. 作りたい椅子の寸法（ミリ単位）',
+        hLabel: '座面高 (SH)',
+        subLabel: '座面高さ:',
+        presets: [
+          { title: '踏み台・ロースツール', sub: 'W400×D280×SH300', W: 400, D: 280, H: 300, chairBackrest: false, mat: '1x4', legWood: '2x4', load: 'heavy' },
+          { title: 'ダイニングチェア', sub: 'W430×D420×SH420', W: 430, D: 420, H: 420, chairBackrest: true, mat: 'pine18', legWood: '2x4', load: 'standard' },
+          { title: '玄関ベンチ(2人掛)', sub: 'W900×D350×SH400', W: 900, D: 350, H: 400, chairBackrest: false, mat: '2x4', legWood: '2x4', load: 'heavy' }
+        ]
+      }
+    };
+
+    // 木材マスターデータ
+    const MATERIALS = {
+      pine18: {
+        name: 'パイン集成材 / ランバーコア (18mm)',
+        shortName: '集成材18mm',
+        thickness: 18,
+        isStrip: false,
+        stripWidth: null,
+        stockLength: 1820,
+        stockWidth: 910,
+        stockDesc: 'サブロク板 (1820×910×18mm) またはフリー板'
+      },
+      '1x4': {
+        name: '1×4材 (19×89mm)',
+        shortName: '1×4材(19mm)',
+        thickness: 19,
+        isStrip: true,
+        stripWidth: 89,
+        stockLength: 1820,
+        stockWidth: 89,
+        stockDesc: '1×4材 6フィート (1820×89×19mm)'
+      },
+      '2x4': {
+        name: '2×4材 (38×89mm)',
+        shortName: '2×4材(38mm)',
+        thickness: 38,
+        isStrip: true,
+        stripWidth: 89,
+        stockLength: 1820,
+        stockWidth: 89,
+        stockDesc: '2×4材 6フィート (1820×89×38mm)'
+      },
+      ply15: {
+        name: 'ラワン合板 / ファルカタ材 (15mm)',
+        shortName: '合板15mm',
+        thickness: 15,
+        isStrip: false,
+        stripWidth: null,
+        stockLength: 1820,
+        stockWidth: 910,
+        stockDesc: 'サブロク板 (1820×910×15mm)'
+      },
+      ply12: {
+        name: '合板 (12mm)',
+        shortName: '合板12mm',
+        thickness: 12,
+        isStrip: false,
+        stripWidth: null,
+        stockLength: 1820,
+        stockWidth: 910,
+        stockDesc: 'サブロク板 (1820×910×12mm)'
+      }
+    };
+
+    // ローカルストレージから復元
+    function loadSavedState() {
+      try {
+        const saved = localStorage.getItem('diy_furniture_planner_v3');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          Object.assign(state, parsed);
+        }
+      } catch (e) {
+        console.warn('保存データの読み込みをスキップしました', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('diy_furniture_planner_v3', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // 初期化
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedState();
+      updateFurnitureTypeUI(false);
+      syncInputsFromState();
+      bindEvents();
+      initFloatingWindowDrag();
+      initThreeScene();
+      recalculateAll();
+      if (state.isFloating3d) {
+        openFloating3d(true);
       }
     });
-  });
-}
 
-function toggleTimer(index){
-  const slot = slots[index];
-  if(!slot) return;
+    // 選択パーツの凡例バー表示更新
+    function updateHighlightLegend(d) {
+      const legend = document.getElementById('highlightLegend');
+      const textEl = document.getElementById('highlightLegendText');
+      const floatBar = document.getElementById('floating3dPartBar');
+      const floatName = document.getElementById('floating3dPartName');
 
-  if(slot.finished){
-    slot.finished = false;
-    slot.remaining = slot.minutes * 60;
-  }
-
-  if(slot.running){
-    stopTimer(index);
-  }else{
-    startTimer(index);
-  }
-
-  saveData();
-  render();
-  updateWakeLock();
-}
-
-function startTimer(index){
-  const slot = slots[index];
-  if(!slot || slot.running) return;
-
-  unlockAudio();
-
-  if(intervals[index]){
-    clearInterval(intervals[index]);
-    delete intervals[index];
-  }
-
-  slot.running = true;
-  slot.endTime = Date.now() + (slot.remaining * 1000);
-
-  intervals[index] = setInterval(() => {
-    slot.remaining = Math.max(0, Math.floor((slot.endTime - Date.now()) / 1000));
-
-    if(slot.remaining <= 0){
-      slot.remaining = 0;
-      slot.running = false;
-      slot.finished = true;
-      slot.endTime = null;
-      clearInterval(intervals[index]);
-      delete intervals[index];
-      saveData();
-      render();
-      updateWakeLock();
-      showFinishedModal(slot, index);
-      return;
-    }
-
-    saveData();
-    render();
-  }, 1000);
-
-  updateWakeLock();
-}
-
-function stopTimer(index){
-  const slot = slots[index];
-  if(!slot) return;
-
-  slot.running = false;
-  slot.endTime = null;
-  clearInterval(intervals[index]);
-  delete intervals[index];
-  saveData();
-  render();
-  updateWakeLock();
-}
-
-function resetTimer(index){
-  const slot = slots[index];
-  if(!slot) return;
-
-  clearInterval(intervals[index]);
-  delete intervals[index];
-
-  slot.running = false;
-  slot.finished = false;
-  slot.remaining = slot.minutes * 60;
-  slot.endTime = null;
-
-  saveData();
-  render();
-  updateWakeLock();
-}
-
-function syncTimersOnResume(){
-  let newlyFinished = null;
-
-  slots.forEach((slot, idx) => {
-    if(slot.running && slot.endTime){
-      slot.remaining = Math.max(0, Math.floor((slot.endTime - Date.now()) / 1000));
-      if(slot.remaining <= 0){
-        slot.remaining = 0;
-        slot.running = false;
-        slot.finished = true;
-        slot.endTime = null;
-        clearInterval(intervals[idx]);
-        delete intervals[idx];
-        newlyFinished = { slot, idx };
+      if (state.highlightedPartId) {
+        const target = d.cutList.find(c => c.id === state.highlightedPartId);
+        if (target) {
+          if (textEl && legend) {
+            textEl.textContent = `強調表示中：「${target.part}」`;
+            legend.classList.remove('hidden');
+            legend.classList.add('flex');
+          }
+          if (floatBar && floatName) {
+            floatName.textContent = `📍 ${target.part}`;
+            floatBar.classList.remove('hidden');
+          }
+          return;
+        }
+      }
+      if (legend) {
+        legend.classList.add('hidden');
+        legend.classList.remove('flex');
+      }
+      if (floatBar) {
+        floatBar.classList.add('hidden');
       }
     }
-  });
 
-  saveData();
-  render();
-  updateWakeLock();
+    // カットリストから特定パーツを選択して別窓3Dで場所を表示
+    function locatePartInDiagram(partId, partName, event) {
+      if (event) event.stopPropagation();
+      // 同じパーツをもう一度押した場合は強調解除
+      if (state.highlightedPartId === partId) {
+        clearPartHighlight();
+        return;
+      }
+      state.highlightedPartId = partId;
+      saveState();
 
-  if(newlyFinished){
-    showFinishedModal(newlyFinished.slot, newlyFinished.idx);
-  }
-}
+      // 別窓3Dが開いていなければ自動で開く（最小化中なら展開）
+      if (!state.isFloating3d) {
+        openFloating3d(true);
+      } else if (state.isFloatingMinimized) {
+        toggleFloating3dMinimize();
+      }
 
-window.addEventListener("focus", syncTimersOnResume);
-document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible"){
-    unlockAudio();
-    syncTimersOnResume();
-  }
-});
-
-async function playBell(
-  volumePercent = alertSettings.bellVolume,
-  force = false,
-  bellType = alertSettings.bellType
-){
-  if(!force && !alertSettings.bellEnabled) return;
-
-  try{
-    const ctx = getAudioContext();
-    if(!ctx) return;
-
-    if(ctx.state === "suspended"){
-      await ctx.resume();
+      recalculateAll();
+      showToast(`「${partName}」の位置を青色で表示しました`);
     }
 
-    const normalized = Math.min(100, Math.max(0, Number(volumePercent))) / 100;
-    const peakGain = normalized * 0.3;
-    const now = ctx.currentTime + 0.02;
-
-    let pattern = [];
-    if(bellType === "chime"){
-      pattern = [
-        { offset: 0, freq: 659.25, dur: 0.35, wave: "sine" },
-        { offset: 0.36, freq: 523.25, dur: 0.55, wave: "sine" }
-      ];
-    }else if(bellType === "digital"){
-      pattern = [
-        { offset: 0, freq: 1046.5, dur: 0.12, wave: "square" },
-        { offset: 0.16, freq: 1046.5, dur: 0.12, wave: "square" },
-        { offset: 0.32, freq: 1046.5, dur: 0.12, wave: "square" },
-        { offset: 0.48, freq: 1046.5, dur: 0.12, wave: "square" }
-      ];
-    }else if(bellType === "soft"){
-      pattern = [
-        { offset: 0, freq: 440, dur: 0.28, wave: "triangle" },
-        { offset: 0.32, freq: 554.37, dur: 0.35, wave: "triangle" }
-      ];
-    }else{
-      pattern = [
-        { offset: 0, freq: 880, dur: 0.18, wave: "sine" },
-        { offset: 0.22, freq: 880, dur: 0.18, wave: "sine" },
-        { offset: 0.44, freq: 880, dur: 0.18, wave: "sine" }
-      ];
+    function clearPartHighlight() {
+      state.highlightedPartId = null;
+      saveState();
+      recalculateAll();
     }
 
-    pattern.forEach(note => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+    // ==========================================
+    // フローティング3D別窓ウィンドウの制御・ドラッグ移動
+    // ==========================================
+    function openFloating3d(silent = false) {
+      const floatWin = document.getElementById('floating3dWindow');
+      const floatSlot = document.getElementById('floating3dSlot');
+      const view3d = document.getElementById('view3dContainer');
+      const threeFrame = document.getElementById('threeBoxFrame');
+      const exportBtnRow = document.getElementById('export3dBtnRow');
+      const btnOpen = document.getElementById('btnOpenFloat3d');
 
-      osc.type = note.wave;
-      osc.frequency.setValueAtTime(note.freq, now + note.offset);
+      if (!floatWin || !floatSlot || !view3d) return;
 
-      const adjustedGain = note.wave === "square" ? peakGain * 0.45 : peakGain;
+      state.isFloating3d = true;
+      state.view = '3d';
+      saveState();
 
-      gain.gain.setValueAtTime(0.0001, now + note.offset);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0001, adjustedGain), now + note.offset + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + note.offset + note.dur);
+      // 3Dコンテナを別窓スロットへ移動
+      floatSlot.appendChild(view3d);
+      view3d.classList.remove('hidden');
+      if (exportBtnRow) exportBtnRow.classList.add('hidden');
 
-      osc.connect(gain);
-      gain.connect(ctx.destination);
+      if (threeFrame) {
+        threeFrame.classList.remove('h-[340px]');
+        threeFrame.classList.add(state.isFloatingLarge ? 'h-[260px]' : 'h-[185px]');
+      }
 
-      osc.start(now + note.offset);
-      osc.stop(now + note.offset + note.dur + 0.03);
-    });
-  }catch(e){
-    console.log("Audio error:", e);
-  }
-}
+      floatWin.classList.remove('hidden');
+      if (btnOpen) {
+        btnOpen.classList.add('opacity-50');
+      }
 
-function triggerVibration(){
-  if(!alertSettings.vibrateEnabled) return;
-  if(navigator.vibrate){
-    try{
-      navigator.vibrate([300, 200, 300]);
-    }catch(e){}
-  }
-}
+      // 2Dコンテナは元の位置で正面図表示に戻しておく
+      document.getElementById('view2dContainer').classList.remove('hidden');
+      renderBlueprint(computeDesign());
 
-function stopAlarmRepeat(){
-  if(alarmRepeatTimer){
-    clearInterval(alarmRepeatTimer);
-    alarmRepeatTimer = null;
-  }
-  if(navigator.vibrate){
-    try{
-      navigator.vibrate(0);
-    }catch(e){}
-  }
-}
+      setTimeout(() => {
+        resizeThreeRenderer();
+        render3dFurniture(computeDesign());
+      }, 40);
 
-function startAlarmRepeat(){
-  stopAlarmRepeat();
-
-  const runAlertCycle = () => {
-    triggerVibration();
-    playBell(alertSettings.bellVolume, false, alertSettings.bellType);
-  };
-
-  runAlertCycle();
-  alarmRepeatTimer = setInterval(runAlertCycle, 1600);
-}
-
-function showFinishedModal(slot, index){
-  finishedTimerIndex = index;
-
-  document.getElementById("finishTitle").textContent = slot.name + " 完了";
-  const dialog = document.getElementById("finishDialog");
-  if(!dialog.open){
-    dialog.showModal();
-  }
-
-  startAlarmRepeat();
-}
-
-function closeFinishedDialog(){
-  stopAlarmRepeat();
-
-  const dialog = document.getElementById("finishDialog");
-  if(dialog.open){
-    dialog.close();
-  }
-  finishedTimerIndex = -1;
-}
-
-function openAlertSettings(){
-  unlockAudio();
-  const volInput = document.getElementById("bellVolumeInput");
-  document.getElementById("bellEnabledInput").checked = alertSettings.bellEnabled;
-  document.getElementById("bellTypeInput").value = alertSettings.bellType;
-  document.getElementById("vibrateEnabledInput").checked = alertSettings.vibrateEnabled;
-  volInput.value = alertSettings.bellVolume;
-  document.getElementById("bellVolumeLabel").textContent = alertSettings.bellVolume + "%";
-  document.getElementById("alertSettingsDialog").showModal();
-}
-
-function saveAlertSettings(){
-  alertSettings.bellEnabled = document.getElementById("bellEnabledInput").checked;
-  alertSettings.bellType = document.getElementById("bellTypeInput").value;
-  alertSettings.vibrateEnabled = document.getElementById("vibrateEnabledInput").checked;
-  alertSettings.bellVolume = Number(document.getElementById("bellVolumeInput").value) || 0;
-  saveData();
-  document.getElementById("alertSettingsDialog").close();
-}
-
-function openEditor(index){
-  currentEdit = index;
-  const slot = slots[index];
-  if(!slot) return;
-
-  document.getElementById("editName").value = slot.name;
-  document.getElementById("editMinutes").value = slot.minutes;
-  document.getElementById("editColor").value = slot.color;
-  document.getElementById("editDialog").showModal();
-}
-
-function saveEdit(){
-  if(currentEdit < 0) return;
-
-  const slot = slots[currentEdit];
-  slot.name = document.getElementById("editName").value.trim() || "タイマー";
-  slot.minutes = Math.max(1, parseInt(document.getElementById("editMinutes").value, 10) || 1);
-  slot.color = document.getElementById("editColor").value;
-  slot.running = false;
-  slot.finished = false;
-  slot.remaining = slot.minutes * 60;
-  slot.endTime = null;
-
-  clearInterval(intervals[currentEdit]);
-  delete intervals[currentEdit];
-
-  saveData();
-  render();
-  document.getElementById("editDialog").close();
-  updateWakeLock();
-}
-
-function addTimer(){
-  if(timerCount >= 8) return;
-  timerCount++;
-  slots.push(createDefaultSlot(slots.length));
-  saveData();
-  render();
-}
-
-function removeTimer(){
-  if(timerCount <= 1) return;
-  timerCount--;
-  const idx = slots.length - 1;
-  clearInterval(intervals[idx]);
-  delete intervals[idx];
-  slots.pop();
-  saveData();
-  render();
-  updateWakeLock();
-}
-
-function allStart(){
-  unlockAudio();
-  slots.forEach((slot, index) => {
-    if(!slot.running && !slot.finished){
-      startTimer(index);
+      if (!silent) {
+        showToast('3D別窓を開きました。上の黒いバーを掴んで移動できます');
+      }
     }
-  });
-}
 
-function allStop(){
-  slots.forEach((slot, index) => {
-    stopTimer(index);
-  });
-}
+    function closeFloating3d() {
+      const floatWin = document.getElementById('floating3dWindow');
+      const diagramCard = document.getElementById('diagramCard');
+      const legendBox = document.getElementById('diagramLegendBox');
+      const view3d = document.getElementById('view3dContainer');
+      const threeFrame = document.getElementById('threeBoxFrame');
+      const exportBtnRow = document.getElementById('export3dBtnRow');
+      const btnOpen = document.getElementById('btnOpenFloat3d');
 
-function savePreset(id){
-  const name = document.getElementById("presetName" + id).value.trim();
-  if(name === ""){
-    alert("名前を入力してください");
-    return;
-  }
+      state.isFloating3d = false;
+      state.isFloatingMinimized = false;
+      saveState();
 
-  localStorage.setItem(
-    "preset" + id,
-    JSON.stringify({
-      name,
-      timerCount,
-      slots
-    })
-  );
+      if (floatWin) floatWin.classList.add('hidden');
+      if (btnOpen) btnOpen.classList.remove('opacity-50');
 
-  alert("保存しました");
-}
+      // 3Dコンテナを元の展開図カード内へ戻す
+      if (diagramCard && view3d && legendBox) {
+        diagramCard.insertBefore(view3d, legendBox);
+      }
+      if (threeFrame) {
+        threeFrame.classList.remove('h-[185px]', 'h-[260px]');
+        threeFrame.classList.add('h-[340px]');
+      }
+      if (exportBtnRow) exportBtnRow.classList.remove('hidden');
 
-function loadPreset(id){
-  const saved = localStorage.getItem("preset" + id);
-  if(!saved){
-    alert("保存されていません");
-    return;
-  }
+      // 現在のビュー状態に合わせて再表示
+      setDiagramView('front');
+    }
 
-  Object.keys(intervals).forEach(key => {
-    clearInterval(intervals[key]);
-    delete intervals[key];
-  });
+    function toggleFloating3dSize() {
+      const floatWin = document.getElementById('floating3dWindow');
+      const threeFrame = document.getElementById('threeBoxFrame');
+      const btnSize = document.getElementById('btnFloatSize');
+      if (!floatWin || !threeFrame) return;
 
-  const data = JSON.parse(saved);
-  timerCount = data.timerCount;
-  slots = (data.slots || []).map((s, idx) => ({
-    ...createDefaultSlot(idx),
-    ...s,
-    running: false,
-    finished: false,
-    remaining: (s.minutes || 5) * 60,
-    endTime: null
-  }));
+      if (state.isFloatingMinimized) {
+        toggleFloating3dMinimize();
+      }
 
-  document.getElementById("presetName" + id).value = data.name;
+      state.isFloatingLarge = !state.isFloatingLarge;
+      if (state.isFloatingLarge) {
+        floatWin.classList.remove('w-[250px]', 'sm:w-[300px]');
+        floatWin.classList.add('w-[330px]', 'sm:w-[380px]');
+        threeFrame.classList.remove('h-[185px]');
+        threeFrame.classList.add('h-[260px]');
+        if (btnSize) btnSize.textContent = '縮小';
+      } else {
+        floatWin.classList.remove('w-[330px]', 'sm:w-[380px]');
+        floatWin.classList.add('w-[250px]', 'sm:w-[300px]');
+        threeFrame.classList.remove('h-[260px]');
+        threeFrame.classList.add('h-[185px]');
+        if (btnSize) btnSize.textContent = '拡大';
+      }
 
-  saveData();
-  render();
-  updateWakeLock();
-}
+      clampFloatingPosition();
 
-document.getElementById("plusBtn").addEventListener("click", addTimer);
-document.getElementById("minusBtn").addEventListener("click", removeTimer);
+      setTimeout(() => {
+        resizeThreeRenderer();
+        render3dFurniture(computeDesign());
+      }, 220);
+    }
 
-document.getElementById("menuBtn").addEventListener("click", () => {
-  unlockAudio();
-  document.getElementById("menuDialog").showModal();
-});
+    function toggleFloating3dMinimize() {
+      const body = document.getElementById('floating3dBody');
+      const btnMin = document.getElementById('btnFloatMin');
+      if (!body) return;
 
-document.getElementById("closeMenuBtn").addEventListener("click", () => {
-  document.getElementById("menuDialog").close();
-});
+      state.isFloatingMinimized = !state.isFloatingMinimized;
+      body.classList.toggle('hidden', state.isFloatingMinimized);
+      if (btnMin) btnMin.textContent = state.isFloatingMinimized ? '□' : '－';
 
-document.getElementById("allStartBtn").addEventListener("click", allStart);
-document.getElementById("allStopBtn").addEventListener("click", allStop);
+      if (!state.isFloatingMinimized) {
+        setTimeout(() => {
+          resizeThreeRenderer();
+          render3dFurniture(computeDesign());
+        }, 30);
+      }
+    }
 
-document.getElementById("presetBtn").addEventListener("click", () => {
-  document.getElementById("presetDialog").showModal();
-});
+    function clampFloatingPosition() {
+      const floatWin = document.getElementById('floating3dWindow');
+      if (!floatWin) return;
+      const rect = floatWin.getBoundingClientRect();
+      const maxX = Math.max(8, window.innerWidth - rect.width - 8);
+      const maxY = Math.max(50, window.innerHeight - rect.height - 70);
+      const clampedX = Math.max(8, Math.min(maxX, rect.left));
+      const clampedY = Math.max(50, Math.min(maxY, rect.top));
+      floatWin.style.left = clampedX + 'px';
+      floatWin.style.top = clampedY + 'px';
+      floatWin.style.right = 'auto';
+    }
 
-document.getElementById("alertSettingsBtn").addEventListener("click", openAlertSettings);
+    function initFloatingWindowDrag() {
+      const floatWin = document.getElementById('floating3dWindow');
+      const header = document.getElementById('floating3dHeader');
+      if (!floatWin || !header) return;
 
-document.getElementById("bellVolumeInput").addEventListener("input", e => {
-  document.getElementById("bellVolumeLabel").textContent = e.target.value + "%";
-});
+      let dragging = false;
+      let startX = 0, startY = 0;
+      let origLeft = 0, origTop = 0;
 
-document.getElementById("testBellBtn").addEventListener("click", () => {
-  const currentVol = Number(document.getElementById("bellVolumeInput").value) || 0;
-  const currentType = document.getElementById("bellTypeInput").value;
-  playBell(currentVol, true, currentType);
-});
+      function onStart(clientX, clientY) {
+        dragging = true;
+        const rect = floatWin.getBoundingClientRect();
+        startX = clientX;
+        startY = clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        floatWin.style.left = origLeft + 'px';
+        floatWin.style.top = origTop + 'px';
+        floatWin.style.right = 'auto';
+      }
 
-document.getElementById("saveAlertSettingsBtn").addEventListener("click", saveAlertSettings);
-document.getElementById("closeAlertSettingsBtn").addEventListener("click", () => {
-  document.getElementById("alertSettingsDialog").close();
-});
+      function onMove(clientX, clientY) {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        const rect = floatWin.getBoundingClientRect();
+        const maxX = Math.max(4, window.innerWidth - rect.width - 4);
+        const maxY = Math.max(48, window.innerHeight - 48);
+        const nextX = Math.max(4, Math.min(maxX, origLeft + dx));
+        const nextY = Math.max(48, Math.min(maxY, origTop + dy));
+        floatWin.style.left = nextX + 'px';
+        floatWin.style.top = nextY + 'px';
+      }
 
-document.getElementById("saveEditBtn").addEventListener("click", saveEdit);
-document.getElementById("closeEditBtn").addEventListener("click", () => {
-  document.getElementById("editDialog").close();
-});
+      function onEnd() {
+        dragging = false;
+      }
 
-document.getElementById("finishStopBtn").addEventListener("click", closeFinishedDialog);
-document.getElementById("finishDialog").addEventListener("close", stopAlarmRepeat);
+      header.addEventListener('mousedown', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
 
-for(let i = 1; i <= 4; i++){
-  document.getElementById("savePreset" + i).addEventListener("click", () => savePreset(i));
-  document.getElementById("loadPreset" + i).addEventListener("click", () => loadPreset(i));
-}
+      header.addEventListener('touchstart', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        if (e.touches.length === 1) {
+          onStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (!dragging || e.touches.length !== 1) return;
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    }
 
-document.getElementById("closePresetBtn").addEventListener("click", () => {
-  document.getElementById("presetDialog").close();
-});
+    // スライダー・数値入力・ラジオボタンのイベント紐付け
+    function bindEvents() {
+      ['W', 'D', 'H'].forEach(dim => {
+        const rangeEl = document.getElementById('range' + dim);
+        const numEl = document.getElementById('num' + dim);
+        if (rangeEl) {
+          rangeEl.addEventListener('input', (e) => {
+            state[dim] = Number(e.target.value);
+            if (numEl) numEl.value = state[dim];
+            recalculateAll();
+          });
+        }
+        if (numEl) {
+          numEl.addEventListener('change', (e) => {
+            const min = Number(numEl.min) || 150;
+            const max = Number(numEl.max) || 2200;
+            let val = Math.max(min, Math.min(max, Number(e.target.value) || min));
+            state[dim] = val;
+            numEl.value = val;
+            if (rangeEl) rangeEl.value = val;
+            recalculateAll();
+          });
+        }
+      });
 
-loadData();
-render();
-</script>
+      document.querySelectorAll('input[name="material"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          state.material = e.target.value;
+          updateMaterialCardStyles();
+          recalculateAll();
+        });
+      });
 
+      document.querySelectorAll('input[name="legWood"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          state.legWood = e.target.value;
+          updateLegWoodCardStyles();
+          recalculateAll();
+        });
+      });
+    }
+
+    function adjustVal(dim, delta) {
+      const numEl = document.getElementById('num' + dim);
+      const rangeEl = document.getElementById('range' + dim);
+      if (!numEl) return;
+      const min = Number(numEl.min) || 150;
+      const max = Number(numEl.max) || 2200;
+      const next = Math.max(min, Math.min(max, state[dim] + delta));
+      state[dim] = next;
+      numEl.value = next;
+      if (rangeEl) rangeEl.value = next;
+      recalculateAll();
+    }
+
+    function changeShelves(delta) {
+      state.shelves = Math.max(2, Math.min(8, state.shelves + delta));
+      document.getElementById('shelfCountDisplay').textContent = state.shelves;
+      recalculateAll();
+    }
+
+    function updateMaterialCardStyles() {
+      document.querySelectorAll('input[name="material"]').forEach(radio => {
+        const label = radio.closest('label');
+        if (!label) return;
+        const badge = label.querySelector('span');
+        if (radio.checked) {
+          label.className = 'flex items-center justify-between p-3 rounded-xl border-2 border-amber-500 bg-amber-50/60 cursor-pointer transition';
+          if (badge) badge.className = 'text-xs font-extrabold bg-white px-2 py-1 rounded-lg border border-slate-200 text-slate-700';
+        } else {
+          label.className = 'flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition';
+          if (badge) badge.className = 'text-xs font-extrabold bg-slate-100 px-2 py-1 rounded-lg text-slate-700';
+        }
+      });
+    }
+
+    function updateLegWoodCardStyles() {
+      document.querySelectorAll('input[name="legWood"]').forEach(radio => {
+        const label = radio.closest('label');
+        if (!label) return;
+        const badge = label.querySelector('span');
+        if (radio.checked) {
+          label.className = 'flex items-center justify-between p-3 rounded-xl border-2 border-amber-500 bg-amber-50/60 cursor-pointer transition';
+          if (badge) badge.className = 'text-xs font-extrabold bg-white px-2 py-1 rounded-lg border border-slate-200 text-amber-800 shrink-0';
+        } else {
+          label.className = 'flex items-center justify-between p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition';
+          if (badge) badge.className = 'text-xs font-extrabold bg-slate-100 px-2 py-1 rounded-lg text-slate-700 shrink-0';
+        }
+      });
+    }
+
+    // 家具タイプの切り替え
+    function setFurnitureType(type) {
+      if (state.furnitureType === type) return;
+      state.furnitureType = type;
+      state.highlightedPartId = null;
+
+      // 切り替え時にその家具の標準サイズを初期セット
+      const defaultPreset = FURNITURE_META[type].presets[1] || FURNITURE_META[type].presets[0];
+      state.W = defaultPreset.W;
+      state.D = defaultPreset.D;
+      state.H = defaultPreset.H;
+      if (defaultPreset.shelves !== undefined) state.shelves = defaultPreset.shelves;
+      if (defaultPreset.deskLowerShelf !== undefined) state.deskLowerShelf = defaultPreset.deskLowerShelf;
+      if (defaultPreset.chairBackrest !== undefined) state.chairBackrest = defaultPreset.chairBackrest;
+      if (defaultPreset.legWood !== undefined) state.legWood = defaultPreset.legWood;
+      state.material = defaultPreset.mat;
+      state.load = defaultPreset.load;
+
+      updateFurnitureTypeUI(true);
+      syncInputsFromState();
+      recalculateAll();
+      showToast(`${FURNITURE_META[type].name}モードに切り替えました`);
+    }
+
+    function updateFurnitureTypeUI(animateBadge) {
+      const type = state.furnitureType;
+      const meta = FURNITURE_META[type];
+
+      document.getElementById('headerIconBadge').textContent = meta.badge;
+      document.getElementById('dimSectionTitle').innerHTML = `<span class="w-2 h-4 bg-amber-500 rounded-full inline-block"></span>${meta.dimTitle}`;
+      document.getElementById('labelH').textContent = meta.hLabel;
+      document.getElementById('summarySubLabel').textContent = meta.subLabel;
+
+      ['shelf', 'desk', 'chair'].forEach(t => {
+        const btn = document.getElementById('typeBtn-' + t);
+        if (t === type) {
+          btn.className = 'py-1.5 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 shadow transition';
+        } else {
+          btn.className = 'py-1.5 rounded-lg text-xs font-bold text-slate-300 hover:text-white transition';
+        }
+      });
+
+      // 専用オプションの表示切替
+      document.getElementById('optShelfBox').classList.toggle('hidden', type !== 'shelf');
+      document.getElementById('optDeskBox').classList.toggle('hidden', type !== 'desk');
+      document.getElementById('optChairBox').classList.toggle('hidden', type !== 'chair');
+      document.getElementById('optLegWoodBox').classList.toggle('hidden', type === 'shelf');
+
+      // プリセットボタンの再描画
+      const presetContainer = document.getElementById('presetButtonsContainer');
+      presetContainer.innerHTML = meta.presets.map((p, idx) => `
+        <button onclick="applyPresetIndex(${idx})" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-amber-50 hover:border-amber-300 active:scale-95 transition text-left">
+          <div class="text-xs font-bold text-slate-800">${p.title}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${p.sub}</div>
+        </button>
+      `).join('');
+    }
+
+    function applyPresetIndex(idx) {
+      const p = FURNITURE_META[state.furnitureType].presets[idx];
+      if (!p) return;
+      state.W = p.W;
+      state.D = p.D;
+      state.H = p.H;
+      if (p.shelves !== undefined) state.shelves = p.shelves;
+      if (p.deskLowerShelf !== undefined) state.deskLowerShelf = p.deskLowerShelf;
+      if (p.chairBackrest !== undefined) state.chairBackrest = p.chairBackrest;
+      if (p.legWood !== undefined) state.legWood = p.legWood;
+      state.material = p.mat;
+      state.load = p.load;
+      syncInputsFromState();
+      recalculateAll();
+      showToast(`「${p.title}」の寸法をセットしました`);
+    }
+
+    function toggleDeskShelf(checked) {
+      state.deskLowerShelf = checked;
+      recalculateAll();
+    }
+
+    function toggleChairBackrest(checked) {
+      state.chairBackrest = checked;
+      recalculateAll();
+    }
+
+    function syncInputsFromState() {
+      ['W', 'D', 'H'].forEach(dim => {
+        document.getElementById('range' + dim).value = state[dim];
+        document.getElementById('num' + dim).value = state[dim];
+      });
+      document.getElementById('shelfCountDisplay').textContent = state.shelves;
+      const deskCheck = document.getElementById('deskLowerShelf');
+      if (deskCheck) deskCheck.checked = !!state.deskLowerShelf;
+      const chairCheck = document.getElementById('chairBackrest');
+      if (chairCheck) chairCheck.checked = !!state.chairBackrest;
+
+      const matRadio = document.querySelector(`input[name="material"][value="${state.material}"]`);
+      if (matRadio) matRadio.checked = true;
+      updateMaterialCardStyles();
+
+      const legRadio = document.querySelector(`input[name="legWood"][value="${state.legWood}"]`);
+      if (legRadio) legRadio.checked = true;
+      updateLegWoodCardStyles();
+
+      setLoad(state.load, false);
+    }
+
+    function setLoad(level, triggerCalc = true) {
+      state.load = level;
+      document.querySelectorAll('.load-btn').forEach(btn => {
+        if (btn.dataset.load === level) {
+          btn.className = 'load-btn p-2.5 rounded-xl border-2 border-amber-500 bg-amber-50 text-center transition';
+          btn.querySelector('div:first-child').className = 'text-xs font-bold text-amber-900';
+          btn.querySelector('div:last-child').className = 'text-[10px] text-amber-700 mt-0.5';
+        } else {
+          btn.className = 'load-btn p-2.5 rounded-xl border border-slate-200 bg-white text-center transition';
+          btn.querySelector('div:first-child').className = 'text-xs font-bold text-slate-800';
+          btn.querySelector('div:last-child').className = 'text-[10px] text-slate-500 mt-0.5';
+        }
+      });
+      if (triggerCalc) recalculateAll();
+    }
+
+    // 構造・補強・カットリストの総合計算エンジン（棚・机・椅子対応）
+    function computeDesign() {
+      if (state.furnitureType === 'desk') return computeDeskDesign();
+      if (state.furnitureType === 'chair') return computeChairDesign();
+      return computeShelfDesign();
+    }
+
+    // --- 1. 棚の設計計算 ---
+    function computeShelfDesign() {
+      const mat = MATERIALS[state.material];
+      const t = mat.thickness;
+      const W = state.W;
+      const D = state.D;
+      const H = state.H;
+      const N = state.shelves;
+
+      const innerWidth = W - (t * 2);
+      const spaces = N - 1;
+      const totalShelfThickness = t * N;
+      const innerSpaceHeight = Math.max(20, Math.round((H - totalShelfThickness) / spaces));
+
+      let stripsPerDepth = 1;
+      let actualDepth = D;
+      if (mat.isStrip) {
+        stripsPerDepth = Math.max(1, Math.round(D / mat.stripWidth));
+        actualDepth = stripsPerDepth * mat.stripWidth;
+      }
+
+      const reinforcements = [];
+      let needCenterDivider = false;
+      let needShelfCleat = false;
+      let needBackBrace = false;
+      let needWallAnchor = false;
+
+      if ((W >= 1100 && state.load === 'heavy') || (W >= 1300 && t <= 19)) {
+        needCenterDivider = true;
+        reinforcements.push({
+          id: 'divider',
+          title: '中央の縦仕切り板（中立板）を追加',
+          reason: `横幅が${W}mmと広いため、中央に柱を入れることで棚板のたわみと耐荷重を大幅に改善します。`,
+          level: '必須級'
+        });
+      }
+
+      const effectiveSpan = needCenterDivider ? Math.round((innerWidth - t) / 2) : innerWidth;
+      const maxSafeSpan = (t <= 12) ? 500 : (t <= 15) ? 600 : (t <= 19) ? 750 : 1000;
+      const loadFactor = (state.load === 'heavy') ? 0.8 : (state.load === 'standard') ? 1.0 : 1.2;
+
+      if (effectiveSpan > maxSafeSpan * loadFactor) {
+        needShelfCleat = true;
+        reinforcements.push({
+          id: 'cleat',
+          title: '棚板裏の「たわみ防止桟（受け桟）」を追加',
+          reason: `棚板の支点間距離（約${effectiveSpan}mm）に対し板厚${t}mmでは経年で曲がる恐れがあります。棚板の裏面奥側に角材を当てて補強します。`,
+          level: '推奨'
+        });
+      }
+
+      if (H >= 650 || state.load !== 'light') {
+        needBackBrace = true;
+        reinforcements.push({
+          id: 'brace',
+          title: '背面の横揺れ防止（筋交い / 背板）',
+          reason: `高さ${H}mmの棚は横からの力で平行四辺形に歪みやすいため、背面に斜めの筋交い（または合板の背板）を配置します。`,
+          level: '必須級'
+        });
+      }
+
+      if (H >= 1000 || (H / D >= 3.5)) {
+        needWallAnchor = true;
+        reinforcements.push({
+          id: 'anchor',
+          title: '最上段の転倒防止（L字金具）',
+          reason: `高さに対して奥行がスリム（高さ${H}mm / 奥行${actualDepth}mm）なため、前倒れを防ぐ壁面固定金具の取付位置を表示しています。`,
+          level: '安全対策'
+        });
+      }
+
+      if (reinforcements.length === 0) {
+        reinforcements.push({
+          id: 'none',
+          title: '基本構造のみで十分な強度があります',
+          reason: 'コンパクトで板厚も十分なため、追加の補強材なしでも安定します。',
+          level: '良好'
+        });
+      }
+
+      const cutList = [];
+      if (!mat.isStrip) {
+        cutList.push({
+          id: 'part_side',
+          part: '側板（左右の柱）',
+          dimText: `${H} × ${D} × ${t} mm`,
+          length: H, width: D, thickness: t, qty: 2,
+          note: '外寸高さそのまま'
+        });
+        const shelfQty = needCenterDivider ? N * 2 : N;
+        const shelfLen = needCenterDivider ? effectiveSpan : innerWidth;
+        cutList.push({
+          id: 'part_shelf',
+          part: needCenterDivider ? '天板・底板・中棚板（左右分割）' : '天板・底板・中棚板',
+          dimText: `${shelfLen} × ${D} × ${t} mm`,
+          length: shelfLen, width: D, thickness: t, qty: shelfQty,
+          note: '外寸Wから板厚分を差し引き'
+        });
+        if (needCenterDivider) {
+          cutList.push({
+            id: 'part_divider',
+            part: '中央縦仕切り板（補強）',
+            dimText: `${H - t * 2} × ${D} × ${t} mm`,
+            length: H - t * 2, width: D, thickness: t, qty: 1,
+            note: '天板と底板の間に挟む'
+          });
+        }
+      } else {
+        cutList.push({
+          id: 'part_side_strip',
+          part: `側板（片側${stripsPerDepth}枚並べ）`,
+          dimText: `${H} × ${mat.stripWidth} × ${t} mm`,
+          length: H, width: mat.stripWidth, thickness: t, qty: 2 * stripsPerDepth,
+          note: `実寸奥行は ${actualDepth}mm になります`
+        });
+        const shelfQty = (needCenterDivider ? N * 2 : N) * stripsPerDepth;
+        const shelfLen = needCenterDivider ? effectiveSpan : innerWidth;
+        cutList.push({
+          id: 'part_shelf_strip',
+          part: `棚板（1段あたり${stripsPerDepth}枚並べ）`,
+          dimText: `${shelfLen} × ${mat.stripWidth} × ${t} mm`,
+          length: shelfLen, width: mat.stripWidth, thickness: t, qty: shelfQty,
+          note: '天板・底板・中棚すべて共通'
+        });
+        if (needCenterDivider) {
+          cutList.push({
+            id: 'part_divider_strip',
+            part: `中央仕切り（${stripsPerDepth}枚並べ）`,
+            dimText: `${H - t * 2} × ${mat.stripWidth} × ${t} mm`,
+            length: H - t * 2, width: mat.stripWidth, thickness: t, qty: stripsPerDepth,
+            note: '中央のたわみ止め支柱'
+          });
+        }
+      }
+
+      if (needShelfCleat) {
+        const cleatLen = needCenterDivider ? effectiveSpan : innerWidth;
+        const cleatQty = needCenterDivider ? N * 2 : N;
+        cutList.push({
+          id: 'part_cleat',
+          part: '【補強】たわみ防止の受け桟',
+          dimText: `${cleatLen} × 30 × 15 mm`,
+          length: cleatLen, width: 30, thickness: 15, qty: cleatQty,
+          isReinforcement: true,
+          note: '棚板の裏側奥にビス止め'
+        });
+      }
+
+      if (needBackBrace) {
+        const diagLen = Math.round(Math.sqrt(Math.pow(W - 40, 2) + Math.pow(H - 40, 2)));
+        cutList.push({
+          id: 'part_brace',
+          part: '【補強】背面筋交い材（または背板）',
+          dimText: `約 ${diagLen} × 30 × 12 mm`,
+          length: diagLen, width: 30, thickness: 12, qty: 2,
+          isReinforcement: true,
+          note: '背面に対角線（バッテン）に固定'
+        });
+      }
+
+      return {
+        type: 'shelf',
+        mat, t, W, D, H, N,
+        totalHeight: H,
+        innerWidth, innerSpaceHeight, effectiveSpan,
+        stripsPerDepth, actualDepth,
+        summarySubText: `約${innerSpaceHeight}mm`,
+        needCenterDivider, needShelfCleat, needBackBrace, needWallAnchor,
+        reinforcements, cutList
+      };
+    }
+
+    // --- 2. 机（デスク）の設計計算 ---
+    function computeDeskDesign() {
+      const mat = MATERIALS[state.material];
+      const t = mat.thickness;
+      const W = state.W;
+      const D = state.D;
+      const H = state.H;
+
+      let stripsPerDepth = 1;
+      let actualDepth = D;
+      if (mat.isStrip) {
+        stripsPerDepth = Math.max(1, Math.round(D / mat.stripWidth));
+        actualDepth = stripsPerDepth * mat.stripWidth;
+      }
+
+      // 脚の木材選択に応じた断面寸法設定
+      const use2x4Leg = (state.legWood === '2x4');
+      const legW = 89;
+      const legT = use2x4Leg ? 38 : t;
+      const legHeight = Math.max(150, H - t);
+      const apronH = 89; // 幕板高さ
+      const kneeClearance = Math.max(100, H - t - apronH);
+
+      const inset = 20; // 天板端からの引っ込み
+      const longApronLen = Math.max(100, W - inset * 2 - legT * 2);
+      const shortApronLen = Math.max(80, actualDepth - inset * 2 - legW * 2);
+
+      const needCenterBeam = (W >= 1200 || (W >= 1000 && t <= 18));
+      const needSideCrossbar = true; // 脚の前後をつなぐ貫（ぬき）
+      const needBackCrossbar = true; // 背面下部の貫
+
+      const reinforcements = [];
+      reinforcements.push({
+        id: 'desk_apron',
+        title: '天板直下の「幕板（まくいた）」フレーム',
+        reason: use2x4Leg
+          ? `脚に2×4材(38×89mm)をそのまま使うため、脚の断面に合わせて正面・背面幕板を${longApronLen}mm、左右幕板を${shortApronLen}mmに自動計算しています。`
+          : `メイン木材(厚${t}mm×幅89mm)の脚断面に合わせて、正面・背面幕板を${longApronLen}mm、左右幕板を${shortApronLen}mmに計算しています。`,
+        level: '必須級'
+      });
+
+      if (needCenterBeam) {
+        reinforcements.push({
+          id: 'desk_beam',
+          title: '天板裏の「中央補強桟（反り止め）」を追加',
+          reason: `天板幅が${W}mmと広いため、モニターや作業荷重による中央のたわみを防ぐ補強桟を天板裏に配置します。`,
+          level: '必須級'
+        });
+      }
+
+      reinforcements.push({
+        id: 'desk_nuki',
+        title: '脚下部の「貫（ぬき）」横揺れ防止バー',
+        reason: '左右の脚の前後および背面下部を角材でつなぐことで、作業時の前後の揺れを劇的に抑えます。',
+        level: state.deskLowerShelf ? '足元棚兼用' : '推奨'
+      });
+
+      const cutList = [];
+      // 1. 天板
+      if (!mat.isStrip) {
+        cutList.push({
+          id: 'desk_top',
+          part: '天板（デスク天板）',
+          dimText: `${W} × ${D} × ${t} mm`,
+          length: W, width: D, thickness: t, qty: 1,
+          note: '角を紙やすりで面取りすると腕が痛くなりません'
+        });
+      } else {
+        cutList.push({
+          id: 'desk_top_strip',
+          part: `天板（${stripsPerDepth}枚並べ）`,
+          dimText: `${W} × ${mat.stripWidth} × ${t} mm`,
+          length: W, width: mat.stripWidth, thickness: t, qty: stripsPerDepth,
+          note: `実寸奥行は ${actualDepth}mm になります`
+        });
+      }
+
+      // 2. 脚（4本）
+      cutList.push({
+        id: 'desk_legs',
+        part: use2x4Leg ? '脚柱（2×4材 38×89mm そのまま使用）' : '脚柱（メイン木材からカット）',
+        dimText: `${legHeight} × ${legW} × ${legT} mm`,
+        length: legHeight, width: legW, thickness: legT, qty: 4,
+        is2x4LegPart: use2x4Leg,
+        note: use2x4Leg
+          ? '市販の2×4材を長さカットするだけ。4本まとめて共切り推奨'
+          : `${mat.shortName}から切り出し。4本まとめて共切り推奨`
+      });
+
+      // 3. 幕板（前後・左右）
+      cutList.push({
+        id: 'desk_apron_long',
+        part: '【補強】幕板（正面・背面側）',
+        dimText: `${longApronLen} × 89 × 19 mm`,
+        length: longApronLen, width: 89, thickness: 19, qty: 2,
+        isReinforcement: true,
+        note: '1×4材を使用。天板裏からビスまたはL字金具で固定'
+      });
+
+      cutList.push({
+        id: 'desk_apron_short',
+        part: '【補強】幕板（左右側面側）',
+        dimText: `${shortApronLen} × 89 × 19 mm`,
+        length: shortApronLen, width: 89, thickness: 19, qty: 2,
+        isReinforcement: true,
+        note: '1×4材を使用。脚の側面同士を連結'
+      });
+
+      if (needCenterBeam) {
+        cutList.push({
+          id: 'desk_center_beam',
+          part: '【補強】天板裏の中央補強桟',
+          dimText: `${shortApronLen} × 38 × 19 mm`,
+          length: shortApronLen, width: 38, thickness: 19, qty: 1,
+          isReinforcement: true,
+          note: '天板中央の裏側に渡して反りを防止'
+        });
+      }
+
+      // 4. 下部貫（左右・背面）
+      cutList.push({
+        id: 'desk_nuki_side',
+        part: '【補強】脚下部の貫（左右の前後連結）',
+        dimText: `${shortApronLen} × 38 × 19 mm`,
+        length: shortApronLen, width: 38, thickness: 19, qty: 2,
+        isReinforcement: true,
+        note: '床から約150mmの高さに固定（1×2材等）'
+      });
+
+      cutList.push({
+        id: 'desk_nuki_back',
+        part: '【補強】脚下部の背面貫（横揺れ止め）',
+        dimText: `${longApronLen} × 38 × 19 mm`,
+        length: longApronLen, width: 38, thickness: 19, qty: 1,
+        isReinforcement: true,
+        note: '背面側の左右の脚をつなぐ横桟'
+      });
+
+      // 5. 足元収納棚（オプション）
+      if (state.deskLowerShelf) {
+        cutList.push({
+          id: 'desk_lower_shelf',
+          part: '足元収納棚板',
+          dimText: `${longApronLen} × ${Math.min(250, actualDepth - 80)} × ${t} mm`,
+          length: longApronLen, width: Math.min(250, actualDepth - 80), thickness: t, qty: 1,
+          note: '左右の貫の上に載せて固定（足元の邪魔にならない奥行）'
+        });
+      }
+
+      return {
+        type: 'desk',
+        mat, t, W, D, H,
+        totalHeight: H,
+        use2x4Leg,
+        legHeight, legW, legT, inset,
+        kneeClearance,
+        stripsPerDepth, actualDepth,
+        summarySubText: `${kneeClearance}mm`,
+        needCenterBeam, needSideCrossbar, needBackCrossbar,
+        deskLowerShelf: state.deskLowerShelf,
+        reinforcements, cutList
+      };
+    }
+
+    // --- 3. 椅子（スツール・チェア）の設計計算 ---
+    function computeChairDesign() {
+      const mat = MATERIALS[state.material];
+      const t = mat.thickness;
+      const W = state.W;
+      const D = state.D;
+      const SH = state.H; // 座面高
+
+      let stripsPerDepth = 1;
+      let actualDepth = D;
+      if (mat.isStrip) {
+        stripsPerDepth = Math.max(1, Math.round(D / mat.stripWidth));
+        actualDepth = stripsPerDepth * mat.stripWidth;
+      }
+
+      // 脚の木材選択に応じた断面寸法設定
+      const use2x4Leg = (state.legWood === '2x4');
+      const legW = use2x4Leg ? 89 : 55;
+      const legT = use2x4Leg ? 38 : t;
+
+      const frontLegH = Math.max(150, SH - t);
+      const backHeightAdd = state.chairBackrest ? 380 : 0;
+      const backLegH = frontLegH + backHeightAdd;
+      const totalHeight = SH + backHeightAdd;
+
+      const inset = 15;
+      const lrLen = Math.max(120, W - inset * 2 - legT * 2);
+      const fbLen = Math.max(100, actualDepth - inset * 2 - legW * 2);
+      const backRailLen = Math.max(150, W - inset * 2 - legT * 2);
+
+      const reinforcements = [];
+      reinforcements.push({
+        id: 'chair_apron',
+        title: '座面直下の「幕板（四方フレーム）」',
+        reason: use2x4Leg
+          ? `脚に2×4材(38×89mm)をそのまま使用するため、脚の断面に合わせた前後幕板(${lrLen}mm)・左右幕板(${fbLen}mm)で四方を強固に固定します。`
+          : `メイン木材(厚${t}mm×幅55mm)の脚に合わせて、前後幕板(${lrLen}mm)・左右幕板(${fbLen}mm)を自動再計算しています。`,
+        level: '必須級'
+      });
+      reinforcements.push({
+        id: 'chair_nuki',
+        title: '脚下部の「四方貫（ぬき）」補強',
+        reason: '脚が外側に開く（股裂き状態になる）のを防ぐため、床から100〜120mmの高さに四方へ貫を通します。',
+        level: '必須級'
+      });
+      if (W >= 800) {
+        reinforcements.push({
+          id: 'chair_center',
+          title: 'ベンチ座面裏の「中央補強桟」',
+          reason: `座面幅が${W}mmとワイドなため、2人座ってもたわまないよう中央に補強桟を追加します。`,
+          level: '必須級'
+        });
+      }
+
+      const cutList = [];
+      // 1. 座面
+      if (!mat.isStrip) {
+        cutList.push({
+          id: 'chair_seat',
+          part: '座面パネル',
+          dimText: `${W} × ${D} × ${t} mm`,
+          length: W, width: D, thickness: t, qty: 1,
+          note: '手前側の角を丸く削ると太もも裏が快適です'
+        });
+      } else {
+        cutList.push({
+          id: 'chair_seat_strip',
+          part: `座面（${stripsPerDepth}枚並べ）`,
+          dimText: `${W} × ${mat.stripWidth} × ${t} mm`,
+          length: W, width: mat.stripWidth, thickness: t, qty: stripsPerDepth,
+          note: `実寸奥行は ${actualDepth}mm になります`
+        });
+      }
+
+      // 2. 脚
+      if (state.chairBackrest) {
+        cutList.push({
+          id: 'chair_front_legs',
+          part: use2x4Leg ? '前脚（2×4材 38×89mm そのまま使用・2本）' : '前脚（メイン木材からカット・2本）',
+          dimText: `${frontLegH} × ${legW} × ${legT} mm`,
+          length: frontLegH, width: legW, thickness: legT, qty: 2,
+          is2x4LegPart: use2x4Leg,
+          note: use2x4Leg
+            ? '市販の2×4材を縦割りせずそのまま長さカットして使用'
+            : `${mat.shortName}から切り出し`
+        });
+        cutList.push({
+          id: 'chair_back_legs',
+          part: use2x4Leg ? '後ろ脚（背もたれ支柱兼用・2×4材そのまま・2本）' : '後ろ脚（背もたれ支柱兼用・メイン木材からカット・2本）',
+          dimText: `${backLegH} × ${legW} × ${legT} mm`,
+          length: backLegH, width: legW, thickness: legT, qty: 2,
+          is2x4LegPart: use2x4Leg,
+          note: '座面より上に380mm伸ばして背もたれ支柱にします'
+        });
+        cutList.push({
+          id: 'chair_back_rail',
+          part: '背もたれ横板（笠木・背板）',
+          dimText: `${backRailLen} × 89 × 19 mm`,
+          length: backRailLen, width: 89, thickness: 19, qty: 2,
+          note: '1×4材を使用。背中に当たる面を軽くサンディング'
+        });
+      } else {
+        cutList.push({
+          id: 'chair_legs_all',
+          part: use2x4Leg ? '脚柱（2×4材 38×89mm そのまま使用・4本）' : '脚柱（メイン木材からカット・4本）',
+          dimText: `${frontLegH} × ${legW} × ${legT} mm`,
+          length: frontLegH, width: legW, thickness: legT, qty: 4,
+          is2x4LegPart: use2x4Leg,
+          note: use2x4Leg
+            ? '市販の2×4材を縦割りせずそのまま4本同寸カット'
+            : `${mat.shortName}から切り出し（4本同寸カット）`
+        });
+      }
+
+      // 3. 幕板＆貫
+      cutList.push({
+        id: 'chair_apron_lr',
+        part: '【補強】座面下 幕板（前・後）',
+        dimText: `${lrLen} × 65 × 19 mm`,
+        length: lrLen, width: 65, thickness: 19, qty: 2,
+        isReinforcement: true,
+        note: '座面を裏からビス止めするための土台フレーム'
+      });
+      cutList.push({
+        id: 'chair_apron_fb',
+        part: '【補強】座面下 幕板（左・右）',
+        dimText: `${fbLen} × 65 × 19 mm`,
+        length: fbLen, width: 65, thickness: 19, qty: 2,
+        isReinforcement: true,
+        note: '左右の脚上部を連結'
+      });
+
+      cutList.push({
+        id: 'chair_nuki_lr',
+        part: '【補強】脚下部 貫（前・後）',
+        dimText: `${lrLen} × 38 × 19 mm`,
+        length: lrLen, width: 38, thickness: 19, qty: 2,
+        isReinforcement: true,
+        note: '脚の開き止め（床から約110mm位置）'
+      });
+      cutList.push({
+        id: 'chair_nuki_fb',
+        part: '【補強】脚下部 貫（左・右）',
+        dimText: `${fbLen} × 38 × 19 mm`,
+        length: fbLen, width: 38, thickness: 19, qty: 2,
+        isReinforcement: true,
+        note: '脚の前後ぐらつき防止'
+      });
+
+      if (W >= 800) {
+        cutList.push({
+          id: 'chair_center_beam',
+          part: '【補強】ベンチ座面裏の中央補強桟',
+          dimText: `${fbLen} × 65 × 19 mm`,
+          length: fbLen, width: 65, thickness: 19, qty: 1,
+          isReinforcement: true,
+          note: '座面中央のたわみ防止'
+        });
+      }
+
+      return {
+        type: 'chair',
+        mat, t, W, D, H: SH,
+        totalHeight,
+        use2x4Leg,
+        legW, legT,
+        frontLegH, backLegH, inset,
+        chairBackrest: state.chairBackrest,
+        stripsPerDepth, actualDepth,
+        summarySubText: `${SH}mm`,
+        reinforcements, cutList
+      };
+    }
+
+    // 全体の再計算とUI更新
+    function recalculateAll() {
+      const design = computeDesign();
+      saveState();
+
+      // 強調表示中のパーツが現在の設計に存在しない場合は解除
+      if (state.highlightedPartId && !design.cutList.some(c => c.id === state.highlightedPartId)) {
+        state.highlightedPartId = null;
+      }
+      updateHighlightLegend(design);
+
+      // ヘッダーとフォーム内のプレビュー更新
+      const depthDisp = design.mat.isStrip ? `${design.actualDepth}(目安${design.D})` : `${design.D}`;
+      const hDisp = design.type === 'chair' ? `SH${design.H}(全高${design.totalHeight})` : `H${design.H}`;
+      document.getElementById('summaryOuter').textContent = `W${design.W} × D${depthDisp} × ${hDisp}mm`;
+      document.getElementById('summaryInnerH').textContent = design.summarySubText;
+
+      if (design.type === 'shelf') {
+        document.getElementById('innerHeightPreview').textContent = `${design.innerSpaceHeight} mm（内寸幅: ${design.innerWidth}mm）`;
+      } else if (design.type === 'desk') {
+        document.getElementById('deskClearancePreview').textContent = `${design.kneeClearance} mm（幕板下まで）`;
+      } else if (design.type === 'chair') {
+        const feel = design.H < 360 ? 'ローチェア・子供用' : design.H <= 440 ? '標準ダイニング・作業用' : 'ハイスツール・カウンター用';
+        document.getElementById('chairSeatHeightPreview').textContent = `${design.H} mm（${feel}）`;
+      }
+
+      renderBlueprint(design);
+      render3dFurniture(design);
+      renderReinforcementCards(design);
+      renderCutList(design);
+      renderHcOrderSheet(design);
+      renderShoppingList(design);
+    }
+
+    // ホームセンター加工受付用紙（規格材別カット指示）の描画
+    function renderHcOrderSheet(d) {
+      const container = document.getElementById('hcOrderSheetContainer');
+      if (!container) return;
+
+      const hasSeparate2x4Legs = (d.type === 'desk' || d.type === 'chair') && d.use2x4Leg && state.material !== '2x4';
+      const mainParts = d.cutList.filter(item => !item.isReinforcement && !(hasSeparate2x4Legs && item.is2x4LegPart));
+      const leg2x4Parts = hasSeparate2x4Legs ? d.cutList.filter(item => item.is2x4LegPart) : [];
+      const reinfParts = d.cutList.filter(item => item.isReinforcement);
+
+      let html = `
+        <div class="bg-white rounded-lg p-2.5 border border-amber-200 shadow-2xs">
+          <div class="text-[11px] font-bold text-slate-500 mb-1">① メイン木材（${d.mat.stockDesc}）からのカット</div>
+          <ul class="space-y-1">
+            ${mainParts.map(p => `
+              <li class="flex items-center justify-between text-xs border-b border-slate-100 last:border-none pb-1 last:pb-0">
+                <span class="font-bold text-slate-800">${p.part}</span>
+                <span class="font-black text-amber-800">${p.length} × ${p.width}mm × ${p.qty}枚(本)</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `;
+
+      let stepNum = 2;
+      if (leg2x4Parts.length > 0) {
+        html += `
+          <div class="bg-white rounded-lg p-2.5 border border-orange-300 shadow-2xs">
+            <div class="text-[11px] font-bold text-orange-800 mb-1">② 脚用 2×4材（1820×89×38mm）からのカット</div>
+            <ul class="space-y-1">
+              ${leg2x4Parts.map(p => `
+                <li class="flex items-center justify-between text-xs border-b border-slate-100 last:border-none pb-1 last:pb-0">
+                  <span class="font-bold text-slate-800">${p.part}</span>
+                  <span class="font-black text-orange-700">${p.length} × ${p.width}mm × ${p.qty}本</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+        stepNum = 3;
+      }
+
+      if (reinfParts.length > 0) {
+        const numCircle = stepNum === 2 ? '②' : '③';
+        html += `
+          <div class="bg-white rounded-lg p-2.5 border border-rose-200 shadow-2xs">
+            <div class="text-[11px] font-bold text-rose-700 mb-1">${numCircle} 補強用木材（1×4材・1×2材・胴縁など）からのカット</div>
+            <ul class="space-y-1">
+              ${reinfParts.map(p => `
+                <li class="flex items-center justify-between text-xs border-b border-slate-100 last:border-none pb-1 last:pb-0">
+                  <span class="font-bold text-slate-800">${p.part.replace('【補強】', '')}</span>
+                  <span class="font-black text-rose-700">${p.length} × ${p.width}mm × ${p.qty}本</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ==========================================
+    // 3D立体プレビュー（Three.js：棚・机・椅子対応）
+    // ==========================================
+    let scene, camera, renderer, shelfGroup;
+    let isDragging3d = false;
+    let prevPointer = { x: 0, y: 0 };
+    let spherical = { theta: 0.55, phi: 1.25, radius: 2.4 };
+
+    function initThreeScene() {
+      const wrapper = document.getElementById('threeCanvasWrapper');
+      if (!wrapper || typeof THREE === 'undefined') return;
+
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color(0xf1f5f9);
+
+      const width = wrapper.clientWidth || 340;
+      const height = wrapper.clientHeight || 340;
+      camera = new THREE.PerspectiveCamera(40, width / height, 0.05, 50);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.shadowMap.enabled = true;
+      wrapper.innerHTML = '';
+      wrapper.appendChild(renderer.domElement);
+
+      // ライティング
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+      dirLight.position.set(2.5, 4, 3);
+      scene.add(dirLight);
+
+      const backLight = new THREE.DirectionalLight(0xe2e8f0, 0.35);
+      backLight.position.set(-2, 2, -3);
+      scene.add(backLight);
+
+      // 床面の薄いグリッドヘルパー
+      const gridHelper = new THREE.GridHelper(3, 12, 0xcbd5e1, 0xe2e8f0);
+      gridHelper.position.y = -0.65;
+      scene.add(gridHelper);
+
+      shelfGroup = new THREE.Group();
+      scene.add(shelfGroup);
+
+      updateCameraPosition();
+
+      // マウス・タッチドラッグ操作（360度回転）
+      const dom = renderer.domElement;
+
+      dom.addEventListener('mousedown', (e) => {
+        isDragging3d = true;
+        prevPointer = { x: e.clientX, y: e.clientY };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging3d) return;
+        const dx = e.clientX - prevPointer.x;
+        const dy = e.clientY - prevPointer.y;
+        prevPointer = { x: e.clientX, y: e.clientY };
+        rotateCameraByDelta(dx, dy);
+      });
+      window.addEventListener('mouseup', () => { isDragging3d = false; });
+
+      dom.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          isDragging3d = true;
+          prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+      }, { passive: true });
+
+      dom.addEventListener('touchmove', (e) => {
+        if (!isDragging3d || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - prevPointer.x;
+        const dy = e.touches[0].clientY - prevPointer.y;
+        prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        rotateCameraByDelta(dx, dy);
+      }, { passive: true });
+
+      dom.addEventListener('touchend', () => { isDragging3d = false; });
+
+      window.addEventListener('resize', resizeThreeRenderer);
+      animateThree();
+    }
+
+    // 指でなぞった方向へ素直にモデルが回転する直感的なカメラ操作
+    function rotateCameraByDelta(dx, dy) {
+      spherical.theta -= dx * 0.012;
+      spherical.phi = Math.max(0.25, Math.min(Math.PI - 0.25, spherical.phi - dy * 0.012));
+      updateCameraPosition();
+    }
+
+    function updateCameraPosition() {
+      if (!camera) return;
+      camera.position.x = spherical.radius * Math.sin(spherical.phi) * Math.sin(spherical.theta);
+      camera.position.y = spherical.radius * Math.cos(spherical.phi);
+      camera.position.z = spherical.radius * Math.sin(spherical.phi) * Math.cos(spherical.theta);
+      camera.lookAt(0, 0, 0);
+    }
+
+    function reset3dCamera() {
+      spherical = { theta: 0.55, phi: 1.25, radius: 2.4 };
+      updateCameraPosition();
+    }
+
+    function resizeThreeRenderer() {
+      const wrapper = document.getElementById('threeCanvasWrapper');
+      if (!wrapper || !renderer || !camera) return;
+      const w = wrapper.clientWidth;
+      const h = wrapper.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+    }
+
+    function animateThree() {
+      requestAnimationFrame(animateThree);
+      if (renderer && scene && camera && state.view === '3d') {
+        renderer.render(scene, camera);
+      }
+    }
+
+    // 設計データから3Dメッシュを構築（棚・机・椅子分岐）
+    function render3dFurniture(d) {
+      if (!shelfGroup || typeof THREE === 'undefined') return;
+
+      while (shelfGroup.children.length > 0) {
+        shelfGroup.remove(shelfGroup.children[0]);
+      }
+
+      const maxDim = Math.max(d.W, d.totalHeight, d.actualDepth);
+      const scale = 1.3 / maxDim;
+
+      const W = d.W * scale;
+      const H = d.totalHeight * scale;
+      const D = d.actualDepth * scale;
+      const t = Math.max(0.012, d.t * scale);
+
+      const woodColor = (state.material === '2x4' || state.material === '1x4') ? 0xe5b87b : 0xdcb073;
+      const woodMat = new THREE.MeshLambertMaterial({ color: woodColor });
+      const leg2x4Mat = new THREE.MeshLambertMaterial({ color: 0xeba962 });
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0x78350f, transparent: true, opacity: 0.45 });
+
+      const reinfMat = new THREE.MeshLambertMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.85 });
+      const reinfEdgeMat = new THREE.LineBasicMaterial({ color: 0x9f1239 });
+
+      const hlMat = new THREE.MeshLambertMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.35 });
+      const hlEdgeMat = new THREE.LineBasicMaterial({ color: 0x0c4a6e });
+
+      const hasHighlight = !!state.highlightedPartId;
+      const dimmedWoodMat = new THREE.MeshLambertMaterial({ color: woodColor, transparent: true, opacity: 0.25 });
+      const dimmedReinfMat = new THREE.MeshLambertMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.2 });
+
+      function addBox(w, h, depth, x, y, z, isReinf = false, partTag = '', is2x4Leg = false) {
+        const isTarget = hasHighlight && state.highlightedPartId === partTag;
+        const geo = new THREE.BoxGeometry(w, h, depth);
+        let matToUse = isReinf ? reinfMat : (is2x4Leg ? leg2x4Mat : woodMat);
+        let edgeToUse = isReinf ? reinfEdgeMat : edgeMat;
+        if (hasHighlight) {
+          if (isTarget) {
+            matToUse = hlMat;
+            edgeToUse = hlEdgeMat;
+          } else {
+            matToUse = isReinf ? dimmedReinfMat : dimmedWoodMat;
+          }
+        }
+        const mesh = new THREE.Mesh(geo, matToUse);
+        mesh.position.set(x, y, z);
+        const edges = new THREE.EdgesGeometry(geo);
+        const line = new THREE.LineSegments(edges, edgeToUse);
+        mesh.add(line);
+        shelfGroup.add(mesh);
+      }
+
+      if (d.type === 'shelf') {
+        // --- 棚の3D描画 ---
+        if (!d.mat.isStrip) {
+          addBox(t, H, D, -W / 2 + t / 2, 0, 0, false, 'part_side');
+          addBox(t, H, D, W / 2 - t / 2, 0, 0, false, 'part_side');
+        } else {
+          const stripD = D / d.stripsPerDepth;
+          for (let s = 0; s < d.stripsPerDepth; s++) {
+            const zPos = -D / 2 + stripD / 2 + s * stripD;
+            addBox(t, H, stripD * 0.98, -W / 2 + t / 2, 0, zPos, false, 'part_side_strip');
+            addBox(t, H, stripD * 0.98, W / 2 - t / 2, 0, zPos, false, 'part_side_strip');
+          }
+        }
+
+        if (d.needCenterDivider) {
+          if (!d.mat.isStrip) {
+            addBox(t, H - t * 2, D, 0, 0, 0, true, 'part_divider');
+          } else {
+            const stripD = D / d.stripsPerDepth;
+            for (let s = 0; s < d.stripsPerDepth; s++) {
+              const zPos = -D / 2 + stripD / 2 + s * stripD;
+              addBox(t, H - t * 2, stripD * 0.98, 0, 0, zPos, true, 'part_divider_strip');
+            }
+          }
+        }
+
+        const innerW = W - t * 2;
+        const stepY = (H - t) / (d.N - 1);
+
+        for (let i = 0; i < d.N; i++) {
+          const yPos = (H / 2 - t / 2) - i * stepY;
+          if (!d.mat.isStrip) {
+            addBox(innerW, t, D, 0, yPos, 0, false, 'part_shelf');
+          } else {
+            const stripD = D / d.stripsPerDepth;
+            for (let s = 0; s < d.stripsPerDepth; s++) {
+              const zPos = -D / 2 + stripD / 2 + s * stripD;
+              addBox(innerW, t, stripD * 0.98, 0, yPos, zPos, false, 'part_shelf_strip');
+            }
+          }
+          if (d.needShelfCleat) {
+            const cleatH = Math.max(0.012, 15 * scale);
+            const cleatD = Math.max(0.02, 30 * scale);
+            addBox(innerW, cleatH, cleatD, 0, yPos - t / 2 - cleatH / 2, -D / 2 + cleatD / 2, true, 'part_cleat');
+          }
+        }
+
+        if (d.needBackBrace) {
+          const braceW = innerW;
+          const braceH = H - t * 2;
+          const diagLen = Math.sqrt(braceW * braceW + braceH * braceH);
+          const angle = Math.atan2(braceH, braceW);
+          const barThick = Math.max(0.01, 12 * scale);
+          const barWidth = Math.max(0.02, 30 * scale);
+          const isBraceTarget = hasHighlight && state.highlightedPartId === 'part_brace';
+          const bMat = isBraceTarget ? hlMat : (hasHighlight ? dimmedReinfMat : reinfMat);
+
+          const geo1 = new THREE.BoxGeometry(diagLen, barWidth, barThick);
+          const mesh1 = new THREE.Mesh(geo1, bMat);
+          mesh1.position.set(0, 0, -D / 2 - barThick / 2);
+          mesh1.rotation.z = angle;
+          shelfGroup.add(mesh1);
+
+          const geo2 = new THREE.BoxGeometry(diagLen, barWidth, barThick);
+          const mesh2 = new THREE.Mesh(geo2, bMat);
+          mesh2.position.set(0, 0, -D / 2 - barThick * 1.5);
+          mesh2.rotation.z = -angle;
+          shelfGroup.add(mesh2);
+        }
+
+        if (d.needWallAnchor) {
+          const bracketSize = Math.max(0.03, 40 * scale);
+          addBox(bracketSize, bracketSize, bracketSize * 0.4, -W / 2 + t + bracketSize / 2, H / 2 - t - bracketSize / 2, -D / 2 + bracketSize * 0.2, true, 'part_anchor');
+          addBox(bracketSize, bracketSize, bracketSize * 0.4, W / 2 - t - bracketSize / 2, H / 2 - t - bracketSize / 2, -D / 2 + bracketSize * 0.2, true, 'part_anchor');
+        }
+
+      } else if (d.type === 'desk') {
+        // --- 机の3D描画 ---
+        const legH = d.legHeight * scale;
+        const legW = d.legW * scale;
+        const legT = d.legT * scale;
+        const inset = d.inset * scale;
+        const apronH = 89 * scale;
+        const apronT = 19 * scale;
+
+        // 天板
+        if (!d.mat.isStrip) {
+          addBox(W, t, D, 0, H / 2 - t / 2, 0, false, 'desk_top');
+        } else {
+          const stripD = D / d.stripsPerDepth;
+          for (let s = 0; s < d.stripsPerDepth; s++) {
+            const zPos = -D / 2 + stripD / 2 + s * stripD;
+            addBox(W, t, stripD * 0.98, 0, H / 2 - t / 2, zPos, false, 'desk_top_strip');
+          }
+        }
+
+        // 4本の脚（legT × legW）
+        const lx = W / 2 - inset - legT / 2;
+        const lz = D / 2 - inset - legW / 2;
+        const legY = -H / 2 + legH / 2;
+        addBox(legT, legH, legW, -lx, legY, lz, false, 'desk_legs', d.use2x4Leg);
+        addBox(legT, legH, legW, lx, legY, lz, false, 'desk_legs', d.use2x4Leg);
+        addBox(legT, legH, legW, -lx, legY, -lz, false, 'desk_legs', d.use2x4Leg);
+        addBox(legT, legH, legW, lx, legY, -lz, false, 'desk_legs', d.use2x4Leg);
+
+        // 幕板（前後・左右：補強色）
+        const apronY = H / 2 - t - apronH / 2;
+        const longLen = W - inset * 2 - legT * 2;
+        const shortLen = D - inset * 2 - legW * 2;
+        addBox(longLen, apronH, apronT, 0, apronY, lz + legW / 2 - apronT / 2, true, 'desk_apron_long');
+        addBox(longLen, apronH, apronT, 0, apronY, -lz - legW / 2 + apronT / 2, true, 'desk_apron_long');
+        addBox(apronT, apronH, shortLen, -lx - legT / 2 + apronT / 2, apronY, 0, true, 'desk_apron_short');
+        addBox(apronT, apronH, shortLen, lx + legT / 2 - apronT / 2, apronY, 0, true, 'desk_apron_short');
+
+        if (d.needCenterBeam) {
+          addBox(apronT, 38 * scale, shortLen, 0, H / 2 - t - (19 * scale), 0, true, 'desk_center_beam');
+        }
+
+        // 下部貫（床から150mm）
+        const nukiY = -H / 2 + 150 * scale;
+        const nukiH = 38 * scale;
+        addBox(nukiH, apronT, shortLen, -lx, nukiY, 0, true, 'desk_nuki_side');
+        addBox(nukiH, apronT, shortLen, lx, nukiY, 0, true, 'desk_nuki_side');
+        addBox(longLen, nukiH, apronT, 0, nukiY, -lz, true, 'desk_nuki_back');
+
+        // 足元収納棚
+        if (d.deskLowerShelf) {
+          const shelfD = Math.min(250, d.actualDepth - 80) * scale;
+          addBox(longLen, t, shelfD, 0, nukiY + apronT / 2 + t / 2, -lz + shelfD / 2 - legW / 2, false, 'desk_lower_shelf');
+        }
+
+      } else if (d.type === 'chair') {
+        // --- 椅子の3D描画 ---
+        const sh = d.H * scale;
+        const frontH = d.frontLegH * scale;
+        const backH = d.backLegH * scale;
+        const legT = d.legT * scale;
+        const legW = d.legW * scale;
+        const inset = d.inset * scale;
+        const apronH = 65 * scale;
+        const apronT = 19 * scale;
+
+        const seatY = -H / 2 + sh - t / 2;
+
+        // 座面
+        if (!d.mat.isStrip) {
+          addBox(W, t, D, 0, seatY, 0, false, 'chair_seat');
+        } else {
+          const stripD = D / d.stripsPerDepth;
+          for (let s = 0; s < d.stripsPerDepth; s++) {
+            const zPos = -D / 2 + stripD / 2 + s * stripD;
+            addBox(W, t, stripD * 0.98, 0, seatY, zPos, false, 'chair_seat_strip');
+          }
+        }
+
+        // 前脚2本・後ろ脚2本（legT × legW）
+        const lx = W / 2 - inset - legT / 2;
+        const lz = D / 2 - inset - legW / 2;
+        const frontTag = d.chairBackrest ? 'chair_front_legs' : 'chair_legs_all';
+        const backTag = d.chairBackrest ? 'chair_back_legs' : 'chair_legs_all';
+        addBox(legT, frontH, legW, -lx, -H / 2 + frontH / 2, lz, false, frontTag, d.use2x4Leg);
+        addBox(legT, frontH, legW, lx, -H / 2 + frontH / 2, lz, false, frontTag, d.use2x4Leg);
+
+        addBox(legT, backH, legW, -lx, -H / 2 + backH / 2, -lz, false, backTag, d.use2x4Leg);
+        addBox(legT, backH, legW, lx, -H / 2 + backH / 2, -lz, false, backTag, d.use2x4Leg);
+
+        // 背もたれ横板
+        if (d.chairBackrest) {
+          const railW = W - inset * 2 - legT * 2;
+          const railH = 89 * scale;
+          addBox(railW, railH, apronT, 0, H / 2 - railH / 2 - 15 * scale, -lz, false, 'chair_back_rail');
+          addBox(railW, railH, apronT, 0, H / 2 - railH * 1.7 - 25 * scale, -lz, false, 'chair_back_rail');
+        }
+
+        // 座面下 幕板（補強）
+        const apronY = seatY - t / 2 - apronH / 2;
+        const lrLen = W - inset * 2 - legT * 2;
+        const fbLen = D - inset * 2 - legW * 2;
+        addBox(lrLen, apronH, apronT, 0, apronY, lz, true, 'chair_apron_lr');
+        addBox(lrLen, apronH, apronT, 0, apronY, -lz, true, 'chair_apron_lr');
+        addBox(apronT, apronH, fbLen, -lx, apronY, 0, true, 'chair_apron_fb');
+        addBox(apronT, apronH, fbLen, lx, apronY, 0, true, 'chair_apron_fb');
+
+        if (d.W >= 800) {
+          addBox(apronT, apronH, fbLen, 0, apronY, 0, true, 'chair_center_beam');
+        }
+
+        // 脚下部 四方貫（補強）
+        const nukiY = -H / 2 + 110 * scale;
+        const nukiH = 38 * scale;
+        addBox(lrLen, nukiH, apronT, 0, nukiY, lz, true, 'chair_nuki_lr');
+        addBox(lrLen, nukiH, apronT, 0, nukiY, -lz, true, 'chair_nuki_lr');
+        addBox(apronT, nukiH, fbLen, -lx, nukiY, 0, true, 'chair_nuki_fb');
+        addBox(apronT, nukiH, fbLen, lx, nukiY, 0, true, 'chair_nuki_fb');
+      }
+
+      const grid = scene.children.find(c => c.type === 'GridHelper');
+      if (grid) {
+        grid.position.y = -H / 2;
+      }
+    }
+
+    // 立体イメージ画像の出力（寸法クレジット合成付きPNG）
+    function export3dImage() {
+      if (!renderer || !scene || !camera) return;
+      const d = computeDesign();
+
+      renderer.render(scene, camera);
+      const srcCanvas = renderer.domElement;
+
+      const outCanvas = document.createElement('canvas');
+      const padBottom = 64;
+      outCanvas.width = srcCanvas.width;
+      outCanvas.height = srcCanvas.height + padBottom;
+      const ctx = outCanvas.getContext('2d');
+
+      ctx.drawImage(srcCanvas, 0, 0);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, srcCanvas.height, outCanvas.width, padBottom);
+
+      const scaleFactor = outCanvas.width / 360;
+      const fName = FURNITURE_META[d.type].name;
+      const dimSummary = d.type === 'shelf'
+        ? `W${d.W} × D${d.actualDepth} × H${d.H}mm (${d.N}段)`
+        : d.type === 'desk'
+        ? `W${d.W} × D${d.actualDepth} × H${d.H}mm`
+        : `W${d.W} × D${d.actualDepth} × SH${d.H}mm (全高${d.totalHeight}mm)`;
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `bold ${Math.round(13 * scaleFactor)}px sans-serif`;
+      ctx.fillText(`DIY ${fName} 立体イメージ  外寸: ${dimSummary}`, 14 * scaleFactor, srcCanvas.height + 24 * scaleFactor);
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = `bold ${Math.round(11 * scaleFactor)}px sans-serif`;
+      const legInfo = (d.type !== 'shelf' && d.use2x4Leg) ? ' / 脚:2×4材そのまま' : '';
+      ctx.fillText(`使用木材: ${d.mat.name}${legInfo}`, 14 * scaleFactor, srcCanvas.height + 46 * scaleFactor);
+
+      const dataUrl = outCanvas.toDataURL('image/png');
+      document.getElementById('exportedImagePreview').src = dataUrl;
+      const dlLink = document.getElementById('downloadImageLink');
+      dlLink.href = dataUrl;
+      dlLink.download = `diy-${d.type}-W${d.W}xD${d.actualDepth}xH${d.H}.png`;
+
+      const modal = document.getElementById('imagePreviewModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      showToast('立体イメージ画像を出力しました！');
+    }
+
+    function closeImageModal() {
+      const modal = document.getElementById('imagePreviewModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // SVG展開図・補強配置図の描画（棚・机・椅子対応）
+    function renderBlueprint(d) {
+      const svg = document.getElementById('blueprintSvg');
+      const padL = 55;
+      const padR = 55;
+      const padT = 35;
+      const padB = 45;
+      const maxDrawW = 400 - padL - padR;
+      const maxDrawH = 360 - padT - padB;
+
+      let targetW = (state.view === 'front') ? d.W : d.actualDepth;
+      let targetH = d.totalHeight;
+
+      const scale = Math.min(maxDrawW / targetW, maxDrawH / targetH);
+      const drawW = targetW * scale;
+      const drawH = targetH * scale;
+      const startX = padL + (maxDrawW - drawW) / 2;
+      const startY = padT + (maxDrawH - drawH) / 2;
+      const tPx = Math.max(3, d.t * scale);
+      const hlId = state.highlightedPartId;
+
+      function pStyle(partIds, defaultFill, defaultStroke, defaultWidth = 1.2, dash = '') {
+        const ids = Array.isArray(partIds) ? partIds : [partIds];
+        if (hlId && ids.includes(hlId)) {
+          return `fill="#38bdf8" stroke="#0369a1" stroke-width="2.2"`;
+        }
+        return `fill="${defaultFill}" stroke="${defaultStroke}" stroke-width="${defaultWidth}" ${dash ? `stroke-dasharray="${dash}"` : ''}`;
+      }
+
+      let html = `<defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.7"/>
+        </pattern>
+      </defs>
+      <rect width="400" height="360" fill="url(#grid)" />`;
+
+      if (d.type === 'shelf') {
+        if (state.view === 'front') {
+          html += `<rect x="${startX}" y="${startY}" width="${tPx}" height="${drawH}" ${pStyle(['part_side', 'part_side_strip'], '#fde68a', '#92400e')}/>`;
+          html += `<rect x="${startX + drawW - tPx}" y="${startY}" width="${tPx}" height="${drawH}" ${pStyle(['part_side', 'part_side_strip'], '#fde68a', '#92400e')}/>`;
+
+          if (d.needCenterDivider) {
+            const midX = startX + drawW / 2 - tPx / 2;
+            html += `<rect x="${midX}" y="${startY + tPx}" width="${tPx}" height="${drawH - tPx * 2}" ${pStyle(['part_divider', 'part_divider_strip'], '#fecdd3', '#e11d48', 1.5, '3,2')}/>`;
+          }
+
+          const innerH = drawH - tPx;
+          const stepY = innerH / (d.N - 1);
+
+          for (let i = 0; i < d.N; i++) {
+            const sy = startY + i * stepY;
+            html += `<rect x="${startX + tPx}" y="${sy}" width="${drawW - tPx * 2}" height="${tPx}" ${pStyle(['part_shelf', 'part_shelf_strip'], '#fef3c7', '#92400e')}/>`;
+            if (d.needShelfCleat) {
+              const cleatH = Math.max(3, 15 * scale);
+              html += `<rect x="${startX + tPx + 2}" y="${sy + tPx}" width="${drawW - tPx * 2 - 4}" height="${cleatH}" ${pStyle('part_cleat', '#f43f5e', '#e11d48', 1, '2,2')}/>`;
+            }
+          }
+
+          if (d.needBackBrace) {
+            const braceColor = hlId === 'part_brace' ? '#0284c7' : '#e11d48';
+            const braceW = hlId === 'part_brace' ? '3.5' : '2.2';
+            html += `<line x1="${startX + tPx}" y1="${startY + tPx}" x2="${startX + drawW - tPx}" y2="${startY + drawH - tPx}" stroke="${braceColor}" stroke-width="${braceW}" stroke-dasharray="5,3" opacity="0.85"/>`;
+            html += `<line x1="${startX + drawW - tPx}" y1="${startY + tPx}" x2="${startX + tPx}" y2="${startY + drawH - tPx}" stroke="${braceColor}" stroke-width="${braceW}" stroke-dasharray="5,3" opacity="0.85"/>`;
+          }
+
+          if (d.needWallAnchor) {
+            html += `<circle cx="${startX + tPx + 6}" cy="${startY + tPx + 6}" r="5" fill="#e11d48"/>`;
+            html += `<circle cx="${startX + drawW - tPx - 6}" cy="${startY + tPx + 6}" r="5" fill="#e11d48"/>`;
+            html += `<text x="${startX + drawW / 2}" y="${startY + tPx + 14}" text-anchor="middle" font-size="9" font-weight="bold" fill="#be123c">▲ 転倒防止L字金具位置</text>`;
+          }
+
+          if (d.N >= 2) {
+            const y1 = startY + tPx;
+            const y2 = startY + stepY;
+            const rx = startX + drawW + 10;
+            html += `<line x1="${rx}" y1="${y1}" x2="${rx}" y2="${y2}" stroke="#d97706" stroke-width="1.5"/>`;
+            html += `<text x="${rx + 5}" y="${(y1 + y2) / 2}" dominant-baseline="middle" font-size="10" font-weight="bold" fill="#b45309">内高${d.innerSpaceHeight}</text>`;
+          }
+        } else {
+          if (!d.mat.isStrip) {
+            html += `<rect x="${startX}" y="${startY}" width="${drawW}" height="${drawH}" ${pStyle('part_side', '#fde68a', '#92400e', 1.5)}/>`;
+          } else {
+            const stripPx = drawW / d.stripsPerDepth;
+            for (let s = 0; s < d.stripsPerDepth; s++) {
+              html += `<rect x="${startX + s * stripPx}" y="${startY}" width="${stripPx}" height="${drawH}" ${pStyle('part_side_strip', '#fde68a', '#92400e')}/>`;
+            }
+          }
+          const innerH = drawH - tPx;
+          const stepY = innerH / (d.N - 1);
+          for (let i = 0; i < d.N; i++) {
+            const sy = startY + i * stepY;
+            html += `<rect x="${startX}" y="${sy}" width="${drawW}" height="${tPx}" ${pStyle(['part_shelf', 'part_shelf_strip'], '#fef3c7', '#92400e', 1, '3,2')}/>`;
+            if (d.needShelfCleat) {
+              const cleatW = Math.max(4, 30 * scale);
+              const cleatH = Math.max(4, 15 * scale);
+              html += `<rect x="${startX + drawW - cleatW}" y="${sy + tPx}" width="${cleatW}" height="${cleatH}" ${pStyle('part_cleat', '#e11d48', '#9f1239', 1)}/>`;
+            }
+          }
+        }
+      } else if (d.type === 'desk') {
+        // --- 机の2D図面 ---
+        const insetPx = d.inset * scale;
+        const legPx = (state.view === 'front' ? d.legT : d.legW) * scale;
+        const apronHPx = 89 * scale;
+        const nukiYPx = startY + drawH - 150 * scale;
+        const nukiHPx = 38 * scale;
+        const legFill = d.use2x4Leg ? '#fed7aa' : '#fde68a';
+
+        // 天板
+        html += `<rect x="${startX}" y="${startY}" width="${drawW}" height="${tPx}" ${pStyle(['desk_top', 'desk_top_strip'], '#fef3c7', '#92400e', 1.4)}/>`;
+        // 左右脚
+        html += `<rect x="${startX + insetPx}" y="${startY + tPx}" width="${legPx}" height="${drawH - tPx}" ${pStyle('desk_legs', legFill, '#92400e')}/>`;
+        html += `<rect x="${startX + drawW - insetPx - legPx}" y="${startY + tPx}" width="${legPx}" height="${drawH - tPx}" ${pStyle('desk_legs', legFill, '#92400e')}/>`;
+
+        // 幕板（補強）
+        const innerSpanPx = Math.max(4, drawW - insetPx * 2 - legPx * 2);
+        const apronTag = state.view === 'front' ? 'desk_apron_long' : 'desk_apron_short';
+        html += `<rect x="${startX + insetPx + legPx}" y="${startY + tPx}" width="${innerSpanPx}" height="${apronHPx}" ${pStyle(apronTag, '#fecdd3', '#e11d48', 1.2, '3,2')}/>`;
+
+        // 下部貫（補強）
+        const nukiTag = state.view === 'front' ? 'desk_nuki_back' : 'desk_nuki_side';
+        html += `<rect x="${startX + insetPx + legPx}" y="${nukiYPx}" width="${innerSpanPx}" height="${nukiHPx}" ${pStyle(nukiTag, '#fecdd3', '#e11d48', 1.2, '3,2')}/>`;
+
+        // 足元棚
+        if (d.deskLowerShelf) {
+          html += `<rect x="${startX + insetPx + legPx}" y="${nukiYPx - tPx}" width="${innerSpanPx}" height="${tPx}" ${pStyle('desk_lower_shelf', '#fef3c7', '#92400e', 1.1)}/>`;
+        }
+
+        if (state.view === 'front') {
+          const rx = startX + drawW + 10;
+          html += `<line x1="${rx}" y1="${startY + tPx + apronHPx}" x2="${rx}" y2="${startY + drawH}" stroke="#d97706" stroke-width="1.5"/>`;
+          html += `<text x="${rx + 5}" y="${(startY + tPx + apronHPx + startY + drawH) / 2}" dominant-baseline="middle" font-size="10" font-weight="bold" fill="#b45309">膝高${d.kneeClearance}</text>`;
+        }
+      } else if (d.type === 'chair') {
+        // --- 椅子の2D図面 ---
+        const insetPx = d.inset * scale;
+        const legPx = (state.view === 'front' ? d.legT : d.legW) * scale;
+        const seatTopY = startY + drawH - d.H * scale;
+        const apronHPx = 65 * scale;
+        const nukiYPx = startY + drawH - 110 * scale;
+        const nukiHPx = 38 * scale;
+        const legFill = d.use2x4Leg ? '#fed7aa' : '#fde68a';
+
+        if (state.view === 'front') {
+          // 後ろ脚（背もたれありなら上まで）
+          if (d.chairBackrest) {
+            html += `<rect x="${startX + insetPx}" y="${startY}" width="${legPx}" height="${drawH}" ${pStyle(['chair_back_legs', 'chair_front_legs'], legFill, '#92400e')}/>`;
+            html += `<rect x="${startX + drawW - insetPx - legPx}" y="${startY}" width="${legPx}" height="${drawH}" ${pStyle(['chair_back_legs', 'chair_front_legs'], legFill, '#92400e')}/>`;
+            const railW = Math.max(4, drawW - insetPx * 2 - legPx * 2);
+            const railH = 89 * scale;
+            html += `<rect x="${startX + insetPx + legPx}" y="${startY + 15 * scale}" width="${railW}" height="${railH}" ${pStyle('chair_back_rail', '#fef3c7', '#92400e')}/>`;
+            html += `<rect x="${startX + insetPx + legPx}" y="${startY + railH + 25 * scale}" width="${railW}" height="${railH}" ${pStyle('chair_back_rail', '#fef3c7', '#92400e')}/>`;
+          } else {
+            html += `<rect x="${startX + insetPx}" y="${seatTopY + tPx}" width="${legPx}" height="${drawH - (seatTopY - startY) - tPx}" ${pStyle('chair_legs_all', legFill, '#92400e')}/>`;
+            html += `<rect x="${startX + drawW - insetPx - legPx}" y="${seatTopY + tPx}" width="${legPx}" height="${drawH - (seatTopY - startY) - tPx}" ${pStyle('chair_legs_all', legFill, '#92400e')}/>`;
+          }
+          // 座面
+          html += `<rect x="${startX}" y="${seatTopY}" width="${drawW}" height="${tPx}" ${pStyle(['chair_seat', 'chair_seat_strip'], '#fef3c7', '#92400e', 1.4)}/>`;
+          // 幕板＆貫
+          const innerSpanPx = Math.max(4, drawW - insetPx * 2 - legPx * 2);
+          html += `<rect x="${startX + insetPx + legPx}" y="${seatTopY + tPx}" width="${innerSpanPx}" height="${apronHPx}" ${pStyle('chair_apron_lr', '#fecdd3', '#e11d48', 1.2, '3,2')}/>`;
+          html += `<rect x="${startX + insetPx + legPx}" y="${nukiYPx}" width="${innerSpanPx}" height="${nukiHPx}" ${pStyle('chair_nuki_lr', '#fecdd3', '#e11d48', 1.2, '3,2')}/>`;
+        } else {
+          // 側面図（左=正面側、右=背面側）
+          html += `<rect x="${startX + insetPx}" y="${seatTopY + tPx}" width="${legPx}" height="${drawH - (seatTopY - startY) - tPx}" ${pStyle(['chair_front_legs', 'chair_legs_all'], legFill, '#92400e')}/>`;
+          html += `<rect x="${startX + drawW - insetPx - legPx}" y="${startY}" width="${legPx}" height="${drawH}" ${pStyle(['chair_back_legs', 'chair_legs_all'], legFill, '#92400e')}/>`;
+          html += `<rect x="${startX}" y="${seatTopY}" width="${drawW}" height="${tPx}" ${pStyle(['chair_seat', 'chair_seat_strip'], '#fef3c7', '#92400e', 1.4)}/>`;
+          const innerSpanPx = Math.max(4, drawW - insetPx * 2 - legPx * 2);
+          html += `<rect x="${startX + insetPx + legPx}" y="${seatTopY + tPx}" width="${innerSpanPx}" height="${apronHPx}" ${pStyle('chair_apron_fb', '#fecdd3', '#e11d48', 1.2, '3,2')}/>`;
+          html += `<rect x="${startX + insetPx + legPx}" y="${nukiYPx}" width="${innerSpanPx}" height="${nukiHPx}" ${pStyle('chair_nuki_fb', '#fecdd3', '#e11d48', 1.2, '3,2')}/>`;
+        }
+      }
+
+      // 共通の寸法線（下：WまたはD、左：高さ）
+      const dimY = startY + drawH + 18;
+      html += `<line x1="${startX}" y1="${dimY}" x2="${startX + drawW}" y2="${dimY}" stroke="#334155" stroke-width="1.2"/>`;
+      html += `<line x1="${startX}" y1="${dimY - 4}" x2="${startX}" y2="${dimY + 4}" stroke="#334155" stroke-width="1.2"/>`;
+      html += `<line x1="${startX + drawW}" y1="${dimY - 4}" x2="${startX + drawW}" y2="${dimY + 4}" stroke="#334155" stroke-width="1.2"/>`;
+      const bottomLabel = (state.view === 'front') ? `外寸幅 W: ${d.W}mm` : `実寸奥行 D: ${d.actualDepth}mm`;
+      html += `<text x="${startX + drawW / 2}" y="${dimY + 14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">${bottomLabel}</text>`;
+
+      const dimX = startX - 14;
+      html += `<line x1="${dimX}" y1="${startY}" x2="${dimX}" y2="${startY + drawH}" stroke="#334155" stroke-width="1.2"/>`;
+      html += `<line x1="${dimX - 4}" y1="${startY}" x2="${dimX + 4}" y2="${startY}" stroke="#334155" stroke-width="1.2"/>`;
+      html += `<line x1="${dimX - 4}" y1="${startY + drawH}" x2="${dimX + 4}" y2="${startY + drawH}" stroke="#334155" stroke-width="1.2"/>`;
+      html += `<text x="${dimX - 6}" y="${startY + drawH / 2}" text-anchor="end" dominant-baseline="middle" font-size="10" font-weight="bold" fill="#0f172a">H:${d.totalHeight}</text>`;
+
+      svg.innerHTML = html;
+    }
+
+    // 補強アドバイスカードの描画
+    function renderReinforcementCards(d) {
+      const container = document.getElementById('reinforcementCards');
+      container.innerHTML = d.reinforcements.map(item => {
+        const badgeColor = item.level === '必須級'
+          ? 'bg-rose-100 text-rose-800 border-rose-200'
+          : item.level === '良好'
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : 'bg-amber-100 text-amber-800 border-amber-200';
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-bold text-slate-900">${item.title}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border shrink-0 ${badgeColor}">${item.level}</span>
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed">${item.reason}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // カット寸法リストの描画
+    function renderCutList(d) {
+      const container = document.getElementById('cutListContainer');
+      container.innerHTML = d.cutList.map(item => {
+        const isChecked = !!state.checkedItems[item.id];
+        const isHighlighted = state.highlightedPartId === item.id;
+        return `
+          <div onclick="toggleCheck('${item.id}')" class="p-3.5 flex items-center justify-between gap-2.5 cursor-pointer transition ${isHighlighted ? 'bg-sky-50/90 ring-2 ring-inset ring-sky-400' : isChecked ? 'checked-row' : 'bg-white hover:bg-slate-50'}">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} class="mt-1 w-5 h-5 rounded accent-amber-600 pointer-events-none">
+              <div>
+                <div class="item-title text-xs font-bold ${item.isReinforcement ? 'text-rose-700' : item.is2x4LegPart ? 'text-amber-800' : 'text-slate-900'}">
+                  ${item.part}
+                </div>
+                <div class="text-sm font-black text-slate-900 mt-0.5 tracking-tight">
+                  ${item.dimText}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${item.note}</div>
+              </div>
+            </div>
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <span class="inline-block bg-slate-900 text-white text-xs font-black px-2.5 py-1 rounded-lg">
+                ${item.qty}枚(本)
+              </span>
+              <button type="button" onclick="locatePartInDiagram('${item.id}', '${item.part.replace(/'/g, "\\'")}', event)"
+                class="text-[11px] font-bold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 ${isHighlighted ? 'bg-sky-600 text-white border-sky-700' : 'bg-sky-50 hover:bg-sky-100 text-sky-800 border-sky-200'}">
+                <span>📍</span>
+                <span>場所を見る</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 1D ビンパッキング計算（1820mmの角材から何本切り出せるか）
+    function calc1dStockCount(partsList, stockLen = 1820) {
+      const pieces = [];
+      partsList.forEach(p => {
+        for (let i = 0; i < p.qty; i++) pieces.push(p.length);
+      });
+      if (pieces.length === 0) return 0;
+      pieces.sort((a, b) => b - a);
+      const bins = [];
+      pieces.forEach(len => {
+        const kerf = 4; // 鋸刃の切り代
+        let placed = false;
+        for (let i = 0; i < bins.length; i++) {
+          if (bins[i] >= len + kerf) {
+            bins[i] -= (len + kerf);
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          bins.push(Math.max(0, stockLen - len));
+        }
+      });
+      return Math.max(1, bins.length);
+    }
+
+    // ホームセンター買出しリストの概算計算と描画
+    function renderShoppingList(d) {
+      const container = document.getElementById('shoppingListContainer');
+      const hasSeparate2x4Legs = (d.type === 'desk' || d.type === 'chair') && d.use2x4Leg && state.material !== '2x4';
+
+      const mainParts = d.cutList.filter(p => !p.isReinforcement && !(hasSeparate2x4Legs && p.is2x4LegPart));
+      const leg2x4Parts = hasSeparate2x4Legs ? d.cutList.filter(p => p.is2x4LegPart) : [];
+      const reinfParts = d.cutList.filter(p => p.isReinforcement);
+
+      let stockCount = 1;
+      if (d.mat.isStrip) {
+        stockCount = calc1dStockCount(mainParts, d.mat.stockLength);
+      } else {
+        // 面積ベースの概算（歩留まり82%想定でサブロク板1820×910mm換算）
+        const stockArea = d.mat.stockLength * d.mat.stockWidth;
+        let totalArea = 0;
+        mainParts.forEach(p => {
+          totalArea += (p.length + 10) * (p.width + 10) * p.qty;
+        });
+        stockCount = Math.max(1, Math.ceil(totalArea / (stockArea * 0.82)));
+      }
+
+      const shoppingItems = [
+        {
+          id: 'shop_main_wood',
+          name: `本体木材：${d.mat.stockDesc}`,
+          qty: `目安 ${stockCount} 枚(本)`,
+          sub: '※店舗のカットサービスを利用すると持ち帰りが楽になります'
+        }
+      ];
+
+      if (leg2x4Parts.length > 0) {
+        const legSticks = calc1dStockCount(leg2x4Parts, 1820);
+        shoppingItems.push({
+          id: 'shop_leg_2x4',
+          name: '脚用木材：2×4材 6フィート (1820×89×38mm)',
+          qty: `目安 ${legSticks} 本`,
+          sub: '脚を2×4材そのまま使用するための専用材（縦割り不要）'
+        });
+      }
+
+      if (reinfParts.length > 0) {
+        const reinfSticks = Math.max(1, calc1dStockCount(reinfParts, 1820));
+        shoppingItems.push({
+          id: 'shop_sub_wood',
+          name: '幕板・貫・補強用角材：1×4材 / 1×2材 / 杉胴縁（1820mm）',
+          qty: `目安 ${reinfSticks} 本`,
+          sub: '幕板・貫・たわみ防止桟・背面の筋交いに使用'
+        });
+      }
+
+      // 推奨ビス長さ（板厚の約2.2〜2.5倍）
+      const screwLength = Math.min(75, Math.max(25, Math.round((d.t * 2.3) / 5) * 5));
+      const estimatedScrews = d.type === 'shelf'
+        ? (d.N * 4) + (d.needCenterDivider ? 6 : 0) + (d.needShelfCleat ? d.N * 3 : 0) + 8
+        : 32;
+
+      shoppingItems.push({
+        id: 'shop_screws',
+        name: `スリムビス / コーススレッド（長さ ${screwLength}mm 前後${d.use2x4Leg && d.type !== 'shelf' ? ' ＆ 65mm前後' : ''}）`,
+        qty: `約 ${estimatedScrews} 本（1箱）`,
+        sub: `下穴用ドリルビット（2.5〜3mm）もあると木割れ防止になります`
+      });
+
+      if (d.needWallAnchor) {
+        shoppingItems.push({
+          id: 'shop_lbracket',
+          name: '転倒防止用 L字金具（または耐震固定ベルト）',
+          qty: '2 個セット',
+          sub: '最上段の左右コーナーに取り付けて壁面と固定します'
+        });
+      }
+
+      shoppingItems.push({
+        id: 'shop_sandpaper',
+        name: '紙やすり（#120 と #240）＆ 木工用ボンド',
+        qty: '各 1 つ',
+        sub: '切断面（木口）のバリ取りと接合部の強度アップ用'
+      });
+
+      container.innerHTML = shoppingItems.map(item => {
+        const isChecked = !!state.checkedItems[item.id];
+        return `
+          <div onclick="toggleCheck('${item.id}')" class="p-3 rounded-xl border border-slate-200 flex items-start justify-between gap-3 cursor-pointer transition ${isChecked ? 'checked-row' : 'bg-slate-50 hover:bg-slate-100'}">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} class="mt-0.5 w-5 h-5 rounded accent-emerald-600 pointer-events-none">
+              <div>
+                <div class="item-title text-xs font-bold text-slate-900">${item.name}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">${item.sub}</div>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-emerald-800 bg-emerald-100 px-2.5 py-1 rounded-lg shrink-0">
+              ${item.qty}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // チェックボックス切り替え
+    function toggleCheck(id) {
+      state.checkedItems[id] = !state.checkedItems[id];
+      saveState();
+      const d = computeDesign();
+      renderCutList(d);
+      renderShoppingList(d);
+    }
+
+    function resetChecks() {
+      state.checkedItems = {};
+      saveState();
+      const d = computeDesign();
+      renderCutList(d);
+      renderShoppingList(d);
+      showToast('チェックをすべて解除しました');
+    }
+
+    // タブ切り替え
+    function switchTab(tabName) {
+      ['input', 'diagram', 'cutlist'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+        const navBtn = document.getElementById('nav-' + t);
+        if (t === tabName) {
+          navBtn.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-amber-600 font-bold border-t-2 border-amber-600 bg-amber-50/40';
+        } else {
+          navBtn.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium border-t-2 border-transparent';
+        }
+      });
+
+      // 「3. カット・買出し」タブを開いたときは自動で別窓3Dを表示
+      if (tabName === 'cutlist' && !state.isFloating3d) {
+        openFloating3d(true);
+      }
+
+      if ((tabName === 'diagram' || tabName === 'cutlist') && (state.view === '3d' || state.isFloating3d)) {
+        setTimeout(() => {
+          resizeThreeRenderer();
+          render3dFurniture(computeDesign());
+        }, 50);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 図面ビュー切り替え（正面図 / 側面図 / 3D立体）
+    function setDiagramView(view) {
+      // 別窓3D表示中にインライン「立体(3D)」を押した場合は別窓を閉じて通常表示に戻す
+      if (view === '3d' && state.isFloating3d) {
+        closeFloating3d();
+      }
+
+      state.view = view;
+      const views = [
+        { id: 'front', btn: document.getElementById('btnViewFront') },
+        { id: 'side', btn: document.getElementById('btnViewSide') },
+        { id: '3d', btn: document.getElementById('btnView3d') }
+      ];
+
+      views.forEach(v => {
+        if (v.id === view) {
+          v.btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition flex items-center gap-1';
+        } else {
+          v.btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition flex items-center gap-1';
+        }
+      });
+
+      const view2d = document.getElementById('view2dContainer');
+      const view3d = document.getElementById('view3dContainer');
+
+      if (view === '3d') {
+        view2d.classList.add('hidden');
+        view3d.classList.remove('hidden');
+        setTimeout(() => {
+          resizeThreeRenderer();
+          render3dFurniture(computeDesign());
+        }, 30);
+      } else {
+        if (!state.isFloating3d) {
+          view3d.classList.add('hidden');
+        }
+        view2d.classList.remove('hidden');
+        renderBlueprint(computeDesign());
+      }
+    }
+
+    // カットリストのクリップボードコピー
+    function copyCutList() {
+      const d = computeDesign();
+      const fName = FURNITURE_META[d.type].name;
+      let text = `【DIY ${fName}カット依頼メモ】\n`;
+      text += `完成外寸: W${d.W} × D${d.actualDepth} × H${d.totalHeight}mm\n`;
+      text += `使用木材: ${d.mat.name}${d.type !== 'shelf' && d.use2x4Leg ? '（脚：2×4材そのまま）' : ''}\n\n`;
+      d.cutList.forEach(item => {
+        text += `・${item.part}: ${item.dimText} × ${item.qty}枚(本)\n`;
+      });
+
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('カット依頼メモをコピーしました！');
+      } catch (err) {
+        showToast('コピーに失敗しました');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // トースト表示
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // モーダル制御
+    function openHelpModal() {
+      const modal = document.getElementById('helpModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeHelpModal() {
+      const modal = document.getElementById('helpModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  </script>
 </body>
 </html>
