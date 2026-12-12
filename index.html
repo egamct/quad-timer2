@@ -615,29 +615,6 @@ if(saved){
 
 try{
 
-const data=
-JSON.parse(saved);
-
-timerCount=
-Math.max(
-1,
-Math.min(
-8,
-data.timerCount || 4
-)
-);
-
-slots=
-data.slots || [];
-
-}catch{
-
-slots=[];
-
-}
-
-}
-
 while(
 slots.length <
 timerCount
@@ -1522,97 +1499,6 @@ saveData();
 render();
 
 }
-
-if(
-mode==="L" ||
-mode==="l"
-){
-
-const saved=
-
-localStorage.getItem(
-slotId
-);
-
-if(!saved){
-
-alert(
-"未保存です"
-);
-
-return;
-
-}
-
-const data=
-JSON.parse(saved);
-
-timerCount=
-data.timerCount;
-
-slots=
-data.slots;
-
-saveData();
-
-render();
-
-alert(
-"読込: " +
-data.name
-);
-
-}
-
-else if(choice==="3"){
-
-localStorage.setItem(
-"quadTimerFavorite",
-JSON.stringify({
-timerCount,
-slots
-})
-);
-
-alert(
-"お気に入りを保存しました"
-);
-
-}
-
-else if(choice==="4"){
-
-const fav=
-localStorage.getItem(
-"quadTimerFavorite"
-);
-
-if(!fav){
-
-alert(
-"お気に入りがありません"
-);
-
-return;
-
-}
-
-const data=
-JSON.parse(fav);
-
-timerCount=
-data.timerCount;
-
-slots=
-data.slots;
-
-saveData();
-render();
-
-}
-
-}
-
 
 document
 .getElementById(
